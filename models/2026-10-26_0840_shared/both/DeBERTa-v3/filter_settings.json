@@ -1,0 +1,17 @@
+{
+  "base_model": "microsoft/deberta-v3-base",
+  "kinds": [
+    "domain",
+    "text"
+  ],
+  "thresholds": {
+    "domain": 0.51,
+    "text": 0.66
+  },
+  "max_len": {
+    "domain": 32,
+    "text": 256
+  },
+  "kind_prefix": true,
+  "split_domains": true
+}

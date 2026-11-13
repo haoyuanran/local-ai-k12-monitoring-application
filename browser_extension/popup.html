@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>K-12 Filter</title>
+<style>
+  body { font: 13px/1.45 system-ui, sans-serif; color: #1f2933; width: 340px; margin: 0; }
+  header { padding: 12px 14px; border-bottom: 1px solid #e4e7eb; }
+  header b { font-size: 14px; }
+  #server { font-size: 12px; color: #52606d; }
+  section { padding: 10px 14px; border-bottom: 1px solid #e4e7eb; }
+  h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #7b8794; margin: 0 0 6px; }
+  .verdict { font-size: 18px; font-weight: 700; }
+  .blocked { color: #c0392b; } .allowed { color: #2e8b57; } .muted { color: #7b8794; }
+  .piece { margin-top: 6px; padding-left: 8px; border-left: 3px solid #e4e7eb; color: #52606d; word-break: break-word; }
+  .piece.hit { border-left-color: #c0392b; }
+  label { display: flex; justify-content: space-between; align-items: center; margin: 4px 0; gap: 8px; }
+  input[type=number] { width: 70px; }
+  button { font: inherit; padding: 4px 10px; border-radius: 6px; border: 1px solid #9aa5b1; background: #fff; cursor: pointer; }
+</style>
+</head>
+<body>
+<header><b>K-12 Filter</b> <span class="muted">research prototype</span><div id="server">Checking the server...</div></header>
+<section><h2>This page</h2><div id="result" class="muted">No result yet. Reload the page to check it.</div></section>
+<section>
+  <h2>Settings</h2>
+  <label>Filter on <input type="checkbox" id="enabled"></label>
+  <label>Check the domain <input type="checkbox" id="checkDomain"></label>
+  <label>Check the page text <input type="checkbox" id="checkText"></label>
+  <label>Blocked pieces needed to block <input type="number" id="minBlocked" min="1" max="20"></label>
+  <label>Characters per piece <input type="number" id="chunkSize" min="300" max="1500" step="100"></label>
+  <label>Most pieces per page <input type="number" id="maxChunks" min="5" max="200" step="5"></label>
+  <label><span id="allowCount" class="muted"></span> <button id="clearAllow">Clear allow list</button></label>
+  <div class="muted">Changes apply to the next page you open or reload.</div>
+</section>
+<script src="popup.js"></script>
+</body>
+</html>

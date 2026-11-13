@@ -1,0 +1,23 @@
+# Large data (rebuild with build_domain_db.py / build_text_db.py / build_balanced_dbs.py)
+*.db
+*.csv
+!results/**/*.csv
+!models/**/*.csv
+results/texts.before_question_context.*
+raw/
+
+# Trained models: keep only the metrics and settings of each run
+models/**
+!models/**/
+!models/**/*.csv
+!models/**/*.json
+models/**/tokenizer*.json
+
+# Built launchers and Python/IDE clutter
+*.exe
+build/
+dist/
+*.spec
+__pycache__/
+.idea/
+.ipynb_checkpoints/

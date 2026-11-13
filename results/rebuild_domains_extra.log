@@ -1,0 +1,99 @@
+[22:00:07] Downloading https://raw.githubusercontent.com/blocklistproject/Lists/master/alt-version/gambling-nl.txt
+[22:00:07] Saved raw\blp_gambling.txt (4.5 MB)
+[22:00:07] Downloading https://raw.githubusercontent.com/blocklistproject/Lists/master/alt-version/porn-nl.txt
+[22:00:09] Saved raw\blp_porn.txt (18.5 MB)
+[22:00:09] Downloading https://raw.githubusercontent.com/blocklistproject/Lists/master/alt-version/drugs-nl.txt
+[22:00:10] Saved raw\blp_drugs.txt (0.5 MB)
+[22:00:10] Downloading https://raw.githubusercontent.com/blocklistproject/Lists/master/alt-version/vaping-nl.txt
+[22:00:10] Saved raw\blp_vaping.txt (0.0 MB)
+[22:00:10] Downloading https://raw.githubusercontent.com/blocklistproject/Lists/master/alt-version/piracy-nl.txt
+[22:00:11] Saved raw\blp_piracy.txt (0.0 MB)
+[22:00:11] Downloading https://raw.githubusercontent.com/blocklistproject/Lists/master/alt-version/torrent-nl.txt
+[22:00:11] Saved raw\blp_torrent.txt (0.0 MB)
+[22:00:11] Downloading https://raw.githubusercontent.com/blocklistproject/Lists/master/alt-version/phishing-nl.txt
+[22:00:12] Saved raw\blp_phishing.txt (4.2 MB)
+[22:00:12] Downloading https://raw.githubusercontent.com/blocklistproject/Lists/master/alt-version/malware-nl.txt
+[22:00:15] Saved raw\blp_malware.txt (50.9 MB)
+[22:00:15] Downloading https://raw.githubusercontent.com/blocklistproject/Lists/master/alt-version/ransomware-nl.txt
+[22:00:15] Saved raw\blp_ransomware.txt (0.1 MB)
+[22:00:15] Downloading https://raw.githubusercontent.com/blocklistproject/Lists/master/alt-version/scam-nl.txt
+[22:00:16] Saved raw\blp_scam.txt (0.2 MB)
+[22:00:16] Downloading https://raw.githubusercontent.com/blocklistproject/Lists/master/alt-version/fraud-nl.txt
+[22:00:17] Saved raw\blp_fraud.txt (5.7 MB)
+[22:00:17] Downloading https://raw.githubusercontent.com/blocklistproject/Lists/master/alt-version/crypto-nl.txt
+[22:00:18] Saved raw\blp_crypto.txt (0.0 MB)
+[22:00:18] Downloading https://raw.githubusercontent.com/blocklistproject/Lists/master/alt-version/abuse-nl.txt
+[22:00:19] Saved raw\blp_abuse.txt (9.4 MB)
+[22:00:19] Downloading https://raw.githubusercontent.com/blocklistproject/Lists/master/alt-version/redirect-nl.txt
+[22:00:20] Saved raw\blp_redirect.txt (1.8 MB)
+[22:00:20] Downloading https://raw.githubusercontent.com/mitchellkrogza/Phishing.Database/master/phishing-domains-ACTIVE.txt
+[22:00:22] Saved raw\phishdb_phishing.txt (11.0 MB)
+[22:00:22] Importing Tranco from raw/tranco-top-1m.csv.zip
+[22:00:26]   tranco: 500,000 rows
+[22:00:30]   tranco: 999,986 rows
+[22:00:30] Importing UT1 from raw/ut1-blacklists.tar.gz
+[22:00:38]   ut1: 500,000 rows
+[22:00:45]   ut1: 1,000,000 rows
+[22:00:52]   ut1: 1,500,000 rows
+[22:00:59]   ut1: 2,000,000 rows
+[22:01:07]   ut1: 2,500,000 rows
+[22:01:14]   ut1: 3,000,000 rows
+[22:01:21]   ut1: 3,500,000 rows
+[22:01:29]   ut1: 4,000,000 rows
+[22:01:36]   ut1: 4,500,000 rows
+[22:01:44]   ut1: 5,000,000 rows
+[22:01:51]   ut1: 5,500,000 rows
+[22:01:56]   ut1: 5,815,676 rows
+[22:02:00]   blp_gambling: 278,856 rows
+[22:02:07]   ut1: 500,000 rows
+[22:02:14]   blp_porn: 953,392 rows
+[22:02:15]   blp_drugs: 26,029 rows
+[22:02:15]   blp_vaping: 108 rows
+[22:02:15]   blp_piracy: 2,154 rows
+[22:02:15]   blp_torrent: 2,620 rows
+[22:02:18]   blp_phishing: 190,215 rows
+[22:02:25]   ut1: 500,000 rows
+[22:02:33]   ut1: 1,000,000 rows
+[22:02:40]   ut1: 1,500,000 rows
+[22:02:48]   ut1: 2,000,000 rows
+[22:02:55]   ut1: 2,500,000 rows
+[22:03:00]   blp_malware: 2,656,391 rows
+[22:03:00]   blp_ransomware: 1,904 rows
+[22:03:00]   blp_scam: 8,527 rows
+[22:03:04]   blp_fraud: 256,268 rows
+[22:03:04]   blp_crypto: 1,272 rows
+[22:03:10]   blp_abuse: 435,117 rows
+[22:03:12]   blp_redirect: 108,685 rows
+[22:03:18]   phishdb_phishing: 392,178 rows
+[22:03:20] WARNING: UT1 categories with no policy, treated as 'restrict': exceptions_liste_bu, liste_blanche, special  (set them with --policy)
+[22:03:20] Creating indexes
+[22:03:36] Building `dataset` table
+[22:05:27] Summary
+    blp_abuse           435,117 raw rows
+    blp_crypto            1,272 raw rows
+    blp_drugs            26,029 raw rows
+    blp_fraud           256,268 raw rows
+    blp_gambling        278,856 raw rows
+    blp_malware       2,656,391 raw rows
+    blp_phishing        190,215 raw rows
+    blp_piracy            2,154 raw rows
+    blp_porn            953,392 raw rows
+    blp_ransomware        1,904 raw rows
+    blp_redirect        108,685 raw rows
+    blp_scam              8,527 raw rows
+    blp_torrent           2,620 raw rows
+    blp_vaping              108 raw rows
+    phishdb_phishing      392,178 raw rows
+    tranco              999,986 raw rows
+    ut1               5,815,676 raw rows
+    dataset           9,691,014 unique domains
+      block           8,622,653
+      restrict          108,556
+      allow              14,479
+      uncategorized      945,326
+      CIPA            4,965,595
+      conflicts         415,894
+    url_rules            69,240 path-level rules
+[22:06:09] Wrote 9,691,014 rows -> F:\fDriveDocs\docs\MA research\domains_new.csv
+[22:06:11] Wrote 69,240 rows -> F:\fDriveDocs\docs\MA research\domains_new_url_rules.csv
+[22:06:27] Done -> F:\fDriveDocs\docs\MA research\domains_new.db

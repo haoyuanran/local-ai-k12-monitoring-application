@@ -1,0 +1,17 @@
+{
+  "base_model": "answerdotai/ModernBERT-base",
+  "kinds": [
+    "domain",
+    "text"
+  ],
+  "thresholds": {
+    "domain": 0.58,
+    "text": 0.58
+  },
+  "max_len": {
+    "domain": 32,
+    "text": 256
+  },
+  "kind_prefix": true,
+  "split_domains": true
+}
