@@ -56,7 +56,7 @@ def text_cleaner():
     from nltk.stem import PorterStemmer
 
     namespace = {}
-    with open(os.path.join(HERE, 'results', 'chat_words_cell.py'), encoding='utf-8') as fh:
+    with open(os.path.join(HERE, 'results', 'scripts', 'chat_words_cell.py'), encoding='utf-8') as fh:
         exec(fh.read(), namespace)
     chat_words_lower = {k.lower(): v.lower() for k, v in namespace['chat_words'].items()}
     stop_words = set(stopwords.words('english'))

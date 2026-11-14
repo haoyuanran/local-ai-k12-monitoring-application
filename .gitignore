@@ -3,7 +3,7 @@
 *.csv
 !results/**/*.csv
 !models/**/*.csv
-results/texts.before_question_context.*
+results/old_data/
 raw/
 
 # Trained models: keep only the metrics and settings of each run
