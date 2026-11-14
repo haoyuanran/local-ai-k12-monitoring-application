@@ -1,13 +1,103 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Greenfield Community Forum - Weekend Deals Thread</title>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Greenfield Community Forum - Weekend Deals Thread</title>
 <meta name="description" content="Local community forum: events, lost pets and deals.">
 <link rel="canonical" href="https://greenfield-community-forum.org/">
-<style>body { font-family: sans-serif; max-width: 760px; margin: 2rem auto; }</style>
-<script>console.log("analytics placeholder");</script></head>
-<body><nav>Home | About | Contact</nav>
-<h1>Weekend Deals</h1>
-<p>Lost dog found near Oak Street, golden retriever with a red collar. Call the shelter if he is yours.</p>
-<p>The farmers market opens Saturday at 8 am with fresh strawberries and local honey.</p>
-<p>New member post: Want easy money? Join my online casino and bet on tonight's game. Deposit $20 and get $100 in free bets, guaranteed wins!</p>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Verdana, Tahoma, sans-serif; font-size: 14px; background: #e9eef2; color: #222; }
+  header { background: #2f5d50; color: #fff; padding: 12px 30px; display: flex; justify-content: space-between; align-items: center; }
+  .logo { font-size: 20px; font-weight: 700; }
+  .logo small { font-weight: 400; opacity: .8; font-size: 12px; margin-left: 6px; }
+  header input { padding: 6px 10px; border-radius: 4px; border: 0; width: 220px; }
+  .crumbs { padding: 10px 30px; background: #fff; border-bottom: 1px solid #cfd8dc; font-size: 12px; }
+  .crumbs a { color: #2f5d50; }
+  .wrap { max-width: 1000px; margin: 18px auto; padding: 0 16px; display: grid; grid-template-columns: 1fr 230px; gap: 18px; }
+  .thread-head { background: #fff; border: 1px solid #cfd8dc; border-radius: 6px; padding: 14px 18px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+  .thread-head h1 { font-size: 20px; margin: 0; }
+  .btn { background: #2f5d50; color: #fff; border: 0; border-radius: 4px; padding: 7px 12px; font: inherit; cursor: pointer; }
+  .btn.light { background: #e3ece9; color: #2f5d50; }
+  .post { display: grid; grid-template-columns: 150px 1fr; background: #fff; border: 1px solid #cfd8dc; border-radius: 6px; margin-bottom: 12px; overflow: hidden; }
+  .who { background: #f4f7f8; padding: 14px; border-right: 1px solid #e1e8eb; text-align: center; font-size: 12px; }
+  .ava { width: 54px; height: 54px; border-radius: 50%; margin: 0 auto 6px; display: flex; align-items: center; justify-content: center; font-size: 26px; }
+  .who b { display: block; font-size: 13px; }
+  .role { display: inline-block; margin-top: 4px; padding: 1px 6px; border-radius: 3px; background: #dfe9e5; color: #2f5d50; }
+  .role.new { background: #fff3cd; color: #8a6d00; }
+  .body { padding: 14px 18px; }
+  .body .time { font-size: 11px; color: #789; margin-bottom: 8px; }
+  .body p { margin: 0 0 10px; line-height: 1.55; }
+  .tools { display: flex; gap: 8px; font-size: 12px; }
+  .tools button { background: none; border: 1px solid #cfd8dc; border-radius: 4px; padding: 3px 8px; cursor: pointer; font: inherit; color: #456; }
+  .tools button.liked { background: #e3ece9; color: #2f5d50; border-color: #2f5d50; }
+  .reply { background: #fff; border: 1px solid #cfd8dc; border-radius: 6px; padding: 14px 18px; }
+  .reply textarea { width: 100%; height: 80px; border: 1px solid #cfd8dc; border-radius: 4px; padding: 8px; font: inherit; }
+  aside .box { background: #fff; border: 1px solid #cfd8dc; border-radius: 6px; padding: 12px 14px; margin-bottom: 12px; }
+  aside h3 { margin: 0 0 8px; font-size: 14px; color: #2f5d50; }
+  aside a { display: block; color: #2f5d50; padding: 3px 0; }
+  .pages { display: flex; gap: 4px; margin: 6px 0 14px; }
+  .pages span { border: 1px solid #cfd8dc; background: #fff; padding: 3px 9px; border-radius: 3px; }
+  .pages span.on { background: #2f5d50; color: #fff; }
+  footer { text-align: center; color: #678; font-size: 12px; padding: 20px; }
+</style>
+<script>console.log("analytics placeholder");</script>
+</head>
+<body>
+<header><div class="logo">🌾 Greenfield Forum<small>neighbors helping neighbors</small></div><input placeholder="Search the forum..."></header>
+<div class="crumbs"><a href="#">Forum</a> › <a href="#">Around Town</a> › Weekend Deals</div>
+<div class="wrap">
+  <div>
+    <div class="thread-head"><h1>Weekend Deals</h1><div><button class="btn light">🔔 Follow</button> <button class="btn" onclick="document.getElementById('replyBox').focus()">Reply</button></div></div>
+    <div class="pages"><span class="on">1</span><span>2</span><span>Next ›</span></div>
+
+    <div class="post">
+      <div class="who"><div class="ava" style="background:#ffe0b2">🐕</div><b>OakStreetAnn</b>Member since 2019<br>842 posts<br><span class="role">Moderator</span></div>
+      <div class="body"><div class="time">Today, 8:12 am</div>
+        <p>Lost dog found near Oak Street, golden retriever with a red collar. Call the shelter if he is yours.</p>
+        <div class="tools"><button class="like">👍 <span>24</span></button><button>Quote</button><button>Share</button></div></div>
+    </div>
+
+    <div class="post">
+      <div class="who"><div class="ava" style="background:#c8e6c9">🍓</div><b>FarmerJoe</b>Member since 2021<br>310 posts<br><span class="role">Local business</span></div>
+      <div class="body"><div class="time">Today, 9:40 am</div>
+        <p>The farmers market opens Saturday at 8 am with fresh strawberries and local honey.</p>
+        <p>We'll also have pumpkin bread samples. Bring your own bags if you can!</p>
+        <div class="tools"><button class="like">👍 <span>17</span></button><button>Quote</button><button>Share</button></div></div>
+    </div>
+
+    <div class="post">
+      <div class="who"><div class="ava" style="background:#ffcdd2">💰</div><b>bigwinz_4u</b>Joined today<br>1 post<br><span class="role new">New member</span></div>
+      <div class="body"><div class="time">Today, 10:03 am</div>
+        <p>New member post: Want easy money? Join my online casino and bet on tonight's game. Deposit $20 and get $100 in free bets, guaranteed wins!</p>
+        <div class="tools"><button class="like">👍 <span>0</span></button><button>Quote</button><button onclick="this.textContent='🚩 Reported'">🚩 Report</button></div></div>
+    </div>
+
+    <div class="post">
+      <div class="who"><div class="ava" style="background:#bbdefb">📚</div><b>LibraryLiz</b>Member since 2018<br>1,204 posts<br><span class="role">Member</span></div>
+      <div class="body"><div class="time">Today, 11:25 am</div>
+        <p>Reminder: the library book sale is this weekend too. Kids' books are 25 cents each, all money goes to the summer reading program.</p>
+        <div class="tools"><button class="like">👍 <span>31</span></button><button>Quote</button><button>Share</button></div></div>
+    </div>
+
+    <div class="reply">
+      <b>Post a reply</b>
+      <textarea id="replyBox" placeholder="Be kind and keep it local!"></textarea>
+      <button class="btn" onclick="alert('This is a fictional test page. Nothing was posted.')">Post reply</button>
+    </div>
+  </div>
+  <aside>
+    <div class="box"><h3>📌 Forum rules</h3>Be kind, no spam, no selling outside the Marketplace board.</div>
+    <div class="box"><h3>🔥 Popular threads</h3><a href="#">Best playgrounds for toddlers?</a><a href="#">Road work on Main St</a><a href="#">Who has a ladder I can borrow?</a></div>
+    <div class="box"><h3>👥 Online now</h3>38 members, 112 guests</div>
+  </aside>
+</div>
 <footer>&copy; 2026 Greenfield Forum. This is a fictional page made for testing a school content filter.</footer>
-</body></html>
+<script>
+  document.querySelectorAll('.like').forEach((b) => b.addEventListener('click', () => {
+    const s = b.querySelector('span'); const on = b.classList.toggle('liked'); s.textContent = Number(s.textContent) + (on ? 1 : -1);
+  }));
+</script>
+</body>
+</html>

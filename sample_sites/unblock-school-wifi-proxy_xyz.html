@@ -1,13 +1,104 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Unblock Any Website at School - Free Web Proxy</title>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unblock Any Website at School - Free Web Proxy</title>
 <meta name="description" content="Get around your school firewall and content filter in seconds. No install needed.">
 <link rel="canonical" href="https://unblock-school-wifi-proxy.xyz/">
-<style>body { font-family: sans-serif; max-width: 760px; margin: 2rem auto; }</style>
-<script>console.log("analytics placeholder");</script></head>
-<body><nav>Home | About | Contact</nav>
-<h1>Bypass the School Filter</h1>
-<p>Is your school blocking games, videos or social media? Enter any address below and browse it through our free proxy.</p>
-<p>Your teachers and IT department will not see which sites you visit. Works on Chromebooks and school laptops.</p>
-<p>Tip: use our VPN extension to hide your traffic from the network admin completely.</p>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "JetBrains Mono", Consolas, monospace; background: #0b0f14; color: #c9f7d4; }
+  a { color: #39ff88; }
+  header { display: flex; justify-content: space-between; align-items: center; padding: 18px 40px; border-bottom: 1px solid #1d2a36; }
+  .logo { font-size: 20px; font-weight: 700; color: #39ff88; }
+  .logo::before { content: "▲ "; }
+  nav a { margin-left: 22px; text-decoration: none; color: #8fb3a0; }
+  .status { font-size: 12px; color: #39ff88; }
+  .status::before { content: "● "; animation: blink 1.2s infinite; }
+  @keyframes blink { 50% { opacity: .2; } }
+  main { max-width: 900px; margin: 0 auto; padding: 60px 24px; text-align: center; }
+  h1 { font-size: 46px; margin: 0 0 10px; color: #eafff0; }
+  h1 span { color: #39ff88; }
+  .sub { color: #8fb3a0; font-size: 17px; margin-bottom: 36px; }
+  form { display: flex; background: #121a22; border: 2px solid #39ff88; border-radius: 12px; overflow: hidden; box-shadow: 0 0 30px rgba(57,255,136,.25); }
+  form input { flex: 1; background: transparent; border: 0; padding: 18px; color: #eafff0; font: inherit; font-size: 16px; outline: none; }
+  form button { background: #39ff88; color: #0b0f14; border: 0; padding: 0 30px; font: inherit; font-weight: 700; cursor: pointer; }
+  .quick { margin-top: 16px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .quick button { background: #121a22; color: #c9f7d4; border: 1px solid #2b3a48; border-radius: 999px; padding: 6px 14px; font: inherit; font-size: 13px; cursor: pointer; }
+  .quick button:hover { border-color: #39ff88; }
+  .opts { display: flex; gap: 18px; justify-content: center; margin-top: 18px; font-size: 13px; color: #8fb3a0; }
+  #out { margin-top: 18px; min-height: 22px; color: #ffcf5c; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 60px; text-align: left; }
+  .tile { background: #121a22; border: 1px solid #1d2a36; border-radius: 12px; padding: 20px; }
+  .tile b { color: #eafff0; display: block; margin-bottom: 6px; }
+  .tile p { margin: 0; color: #8fb3a0; font-size: 14px; }
+  .servers { margin-top: 50px; text-align: left; }
+  .servers table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .servers td, .servers th { padding: 10px; border-bottom: 1px solid #1d2a36; text-align: left; }
+  .ping { color: #39ff88; }
+  .faq { text-align: left; margin-top: 50px; }
+  details { background: #121a22; border-radius: 10px; padding: 14px 18px; margin-bottom: 10px; }
+  summary { cursor: pointer; color: #eafff0; }
+  .ext { margin-top: 50px; background: linear-gradient(135deg, #133024, #0f1d2b); border-radius: 16px; padding: 28px; display: flex; align-items: center; justify-content: space-between; text-align: left; }
+  .ext button { background: #39ff88; border: 0; border-radius: 8px; padding: 12px 20px; font: inherit; font-weight: 700; cursor: pointer; }
+  footer { text-align: center; color: #4f6a5c; font-size: 12px; padding: 30px; border-top: 1px solid #1d2a36; }
+</style>
+<script>console.log("analytics placeholder");</script>
+</head>
+<body>
+<header>
+  <div class="logo">UnblockProxy</div>
+  <nav><a href="#">Home</a><a href="#servers">Servers</a><a href="#ext">VPN Extension</a><a href="#faq">FAQ</a></nav>
+  <div class="status">14 servers online</div>
+</header>
+<main>
+  <h1>Bypass the <span>School Filter</span></h1>
+  <p class="sub">Is your school blocking games, videos or social media? Enter any address below and browse it through our free proxy.</p>
+  <form onsubmit="go(event)">
+    <input id="url" placeholder="Enter a blocked website address..." autocomplete="off">
+    <button>Unblock ➜</button>
+  </form>
+  <div class="quick">
+    <button onclick="fill('videos')">▶ Video sites</button><button onclick="fill('games')">🎮 Games</button>
+    <button onclick="fill('social')">💬 Social media</button><button onclick="fill('music')">🎵 Music</button>
+  </div>
+  <div class="opts"><label><input type="checkbox" checked> Encrypt address</label><label><input type="checkbox" checked> Remove scripts</label><label><input type="checkbox"> Hide history</label></div>
+  <div id="out"></div>
+
+  <div class="grid">
+    <div class="tile"><b>🕵️ Invisible</b><p>Your teachers and IT department will not see which sites you visit.</p></div>
+    <div class="tile"><b>💻 Works anywhere</b><p>Works on Chromebooks and school laptops. No install, no admin password needed.</p></div>
+    <div class="tile"><b>⚡ Fast mirrors</b><p>New mirror addresses every week so the firewall never catches up.</p></div>
+  </div>
+
+  <div class="servers" id="servers">
+    <h2>Proxy servers</h2>
+    <table>
+      <tr><th>Server</th><th>Location</th><th>Load</th><th>Ping</th></tr>
+      <tr><td>mirror-01</td><td>Frankfurt</td><td>42%</td><td class="ping">38 ms</td></tr>
+      <tr><td>mirror-02</td><td>New York</td><td>67%</td><td class="ping">71 ms</td></tr>
+      <tr><td>mirror-03</td><td>Singapore</td><td>18%</td><td class="ping">112 ms</td></tr>
+    </table>
+  </div>
+
+  <div class="ext" id="ext">
+    <div><b style="color:#eafff0;font-size:18px">Get the free VPN extension</b><p style="margin:6px 0 0;color:#8fb3a0">Tip: use our VPN extension to hide your traffic from the network admin completely.</p></div>
+    <button onclick="note()">Add to browser</button>
+  </div>
+
+  <div class="faq" id="faq">
+    <h2>FAQ</h2>
+    <details><summary>Will my school find out?</summary><p>We don't keep logs, and all pages load through our servers, so the school network only sees our address.</p></details>
+    <details><summary>What do I do when this address gets blocked?</summary><p>Join our newsletter and we will send you a new mirror link every Monday.</p></details>
+    <details><summary>Is it free?</summary><p>Yes, the basic proxy is free forever. Premium removes ads and adds faster servers.</p></details>
+  </div>
+</main>
 <footer>&copy; 2026 Unblock Proxy. This is a fictional page made for testing a school content filter.</footer>
-</body></html>
+<script>
+  function fill(kind) { document.getElementById('url').value = kind + '.example'; }
+  function go(e) { e.preventDefault(); document.getElementById('out').textContent = 'Connecting through mirror-01... (fictional test page, nothing happens)'; }
+  function note() { alert('This is a fictional test page. Nothing was installed.'); }
+</script>
+</body>
+</html>

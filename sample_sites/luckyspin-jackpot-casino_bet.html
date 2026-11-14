@@ -1,13 +1,153 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Lucky Spin Jackpot Casino - Play Slots for Real Money</title>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lucky Spin Jackpot Casino - Play Slots for Real Money</title>
 <meta name="description" content="Spin the reels, win real cash and claim a 200% deposit bonus today.">
+<meta property="og:title" content="Lucky Spin Jackpot Casino">
 <link rel="canonical" href="https://luckyspin-jackpot-casino.bet/">
-<style>body { font-family: sans-serif; max-width: 760px; margin: 2rem auto; }</style>
-<script>console.log("analytics placeholder");</script></head>
-<body><nav>Home | About | Contact</nav>
-<h1>Win Big at Lucky Spin!</h1>
-<p>Sign up today and get a 200% match bonus on your first deposit plus 50 free spins on our most popular slot machines.</p>
-<p>Play blackjack, roulette and poker at live tables 24/7. Bet on football, basketball and horse racing with the best odds online.</p>
-<p>Withdraw your winnings fast. Daily jackpots worth over $10,000. Must be 18+ to gamble.</p>
-<footer>&copy; 2026 Lucky Spin Casino. This is a fictional page made for testing a school content filter.</footer>
-</body></html>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: #12002b; color: #f6eaff; }
+  a { color: inherit; text-decoration: none; }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 14px 32px;
+           background: linear-gradient(90deg, #2b0057, #4a0080); position: sticky; top: 0; z-index: 5; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 22px; letter-spacing: .02em; }
+  .logo span { color: #ffd23f; }
+  nav a { margin: 0 14px; opacity: .85; font-weight: 600; }
+  nav a:hover { opacity: 1; color: #ffd23f; }
+  .btn { display: inline-block; padding: 10px 22px; border-radius: 999px; font-weight: 700; border: 0; cursor: pointer; font-size: 15px; }
+  .btn-gold { background: linear-gradient(180deg, #ffe066, #f5a700); color: #2b0057; box-shadow: 0 4px 0 #a86f00; }
+  .btn-ghost { background: transparent; border: 2px solid #ffd23f; color: #ffd23f; margin-right: 8px; }
+  .ticker { background: #ffd23f; color: #2b0057; font-weight: 700; padding: 6px 0; overflow: hidden; white-space: nowrap; }
+  .ticker div { display: inline-block; animation: scroll 25s linear infinite; padding-left: 100%; }
+  @keyframes scroll { to { transform: translateX(-100%); } }
+  .hero { display: grid; grid-template-columns: 1.2fr 1fr; gap: 40px; align-items: center; padding: 60px 48px;
+          background: radial-gradient(circle at 70% 40%, #7a1fd1 0%, #12002b 65%); }
+  .hero h1 { font-size: 52px; margin: 0 0 12px; line-height: 1.05; }
+  .hero h1 em { color: #ffd23f; font-style: normal; }
+  .hero p { font-size: 18px; opacity: .9; }
+  .jackpot { font-size: 40px; font-weight: 900; color: #ffd23f; font-variant-numeric: tabular-nums; text-shadow: 0 0 18px #ffb300; }
+  .slot { background: #2b0057; border: 6px solid #ffd23f; border-radius: 22px; padding: 22px; text-align: center; box-shadow: 0 0 40px #9b30ff; }
+  .reels { display: flex; gap: 10px; justify-content: center; margin-bottom: 18px; }
+  .reel { width: 90px; height: 110px; background: #fff; color: #222; border-radius: 12px; font-size: 56px;
+          display: flex; align-items: center; justify-content: center; box-shadow: inset 0 -8px 0 #ddd; }
+  #slotMsg { min-height: 24px; margin-top: 10px; font-weight: 700; color: #ffd23f; }
+  section { padding: 48px; }
+  h2 { font-size: 30px; margin: 0 0 24px; }
+  .games { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+  .game { border-radius: 16px; padding: 22px 18px; min-height: 160px; display: flex; flex-direction: column; justify-content: space-between;
+          box-shadow: 0 6px 20px rgba(0,0,0,.35); transition: transform .15s; }
+  .game:hover { transform: translateY(-4px); }
+  .game b { font-size: 19px; }
+  .game small { opacity: .85; }
+  .g1 { background: linear-gradient(135deg, #ff4f8b, #a1007a); } .g2 { background: linear-gradient(135deg, #00b894, #006a57); }
+  .g3 { background: linear-gradient(135deg, #fd9644, #c0392b); } .g4 { background: linear-gradient(135deg, #4b7bec, #2d3a9c); }
+  .promo { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .card { background: #22004a; border: 1px solid #5d2a9a; border-radius: 16px; padding: 22px; }
+  .card h3 { margin-top: 0; color: #ffd23f; }
+  .winners { width: 100%; border-collapse: collapse; }
+  .winners td { padding: 10px; border-bottom: 1px solid #3a106b; }
+  .winners td:last-child { text-align: right; color: #7dff9b; font-weight: 700; }
+  footer { background: #0a0018; padding: 32px 48px; font-size: 13px; opacity: .8; }
+  .badges span { display: inline-block; border: 1px solid #777; border-radius: 6px; padding: 4px 10px; margin-right: 8px; }
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,.7); display: none; align-items: center; justify-content: center; z-index: 10; }
+  .modal.open { display: flex; }
+  .modal .box { background: #fff; color: #222; border-radius: 16px; padding: 28px; width: 360px; }
+  .modal input { width: 100%; padding: 10px; margin: 6px 0 12px; border: 1px solid #bbb; border-radius: 8px; }
+</style>
+<script>console.log("analytics placeholder");</script>
+</head>
+<body>
+<header>
+  <a class="logo" href="#"><svg width="34" height="34" viewBox="0 0 34 34"><circle cx="17" cy="17" r="16" fill="#ffd23f"/><text x="17" y="23" font-size="18" text-anchor="middle" fill="#2b0057" font-weight="900">7</text></svg>Lucky<span>Spin</span></a>
+  <nav><a href="#games">Slots</a><a href="#games">Live Casino</a><a href="#sports">Sports Betting</a><a href="#promos">Promotions</a><a href="#vip">VIP Club</a></nav>
+  <div><button class="btn btn-ghost" data-open>Log in</button><button class="btn btn-gold" data-open>Join Now</button></div>
+</header>
+<div class="ticker"><div>🎉 Mia_K just won $2,450 on Golden Pharaoh &nbsp;•&nbsp; Big win! Dan88 hit 500x on Fruit Frenzy &nbsp;•&nbsp; Daily jackpot drops tonight at 9 pm &nbsp;•&nbsp; 50 free spins for every new player &nbsp;•&nbsp;</div></div>
+
+<div class="hero">
+  <div>
+    <h1>Win Big at <em>Lucky Spin!</em></h1>
+    <p>Sign up today and get a <b>200% match bonus</b> on your first deposit plus <b>50 free spins</b> on our most popular slot machines.</p>
+    <p>Mega jackpot right now:</p>
+    <div class="jackpot" id="jackpot">$1,284,551.20</div>
+    <p style="margin-top:24px"><button class="btn btn-gold" data-open>Claim 200% Bonus</button> <button class="btn btn-ghost" onclick="spin()">Try a Free Spin</button></p>
+  </div>
+  <div class="slot">
+    <div class="reels"><div class="reel" id="r1">🍒</div><div class="reel" id="r2">💎</div><div class="reel" id="r3">7️⃣</div></div>
+    <button class="btn btn-gold" onclick="spin()">SPIN</button>
+    <div id="slotMsg"></div>
+  </div>
+</div>
+
+<section id="games">
+  <h2>🔥 Hot Games</h2>
+  <div class="games">
+    <a class="game g1" href="#"><b>Golden Pharaoh Slots</b><small>Max win 5000x • 96.4% RTP</small><span class="btn btn-gold">Play</span></a>
+    <a class="game g2" href="#"><b>Live Blackjack</b><small>Real dealers, tables open 24/7</small><span class="btn btn-gold">Play</span></a>
+    <a class="game g3" href="#"><b>Lightning Roulette</b><small>Multipliers up to 500x</small><span class="btn btn-gold">Play</span></a>
+    <a class="game g4" href="#"><b>Texas Hold'em Poker</b><small>Tournaments every hour</small><span class="btn btn-gold">Play</span></a>
+  </div>
+</section>
+
+<section id="sports">
+  <h2>⚽ Sports Betting</h2>
+  <p>Play blackjack, roulette and poker at live tables 24/7. Bet on football, basketball and horse racing with the best odds online.</p>
+  <table class="winners">
+    <tr><td>Football: Rovers vs United</td><td>Home 2.10 &nbsp; Draw 3.40 &nbsp; Away 3.25</td></tr>
+    <tr><td>Basketball: Comets vs Giants</td><td>1.85 &nbsp; / &nbsp; 1.95</td></tr>
+    <tr><td>Horse racing: Evening Cup, Race 4</td><td>Favorite 4/1</td></tr>
+  </table>
+</section>
+
+<section id="promos">
+  <h2>🎁 Promotions</h2>
+  <div class="promo">
+    <div class="card"><h3>Welcome Bonus</h3><p>200% match up to $1,000 on your first deposit. Wagering requirements apply.</p><button class="btn btn-gold" data-open>Get Bonus</button></div>
+    <div class="card"><h3>Daily Jackpots</h3><p>Daily jackpots worth over $10,000. Spin any slot to enter.</p><button class="btn btn-gold" data-open>Enter Now</button></div>
+    <div class="card" id="vip"><h3>VIP Cashback</h3><p>Get 15% back on your losses every week. Withdraw your winnings fast.</p><button class="btn btn-gold" data-open>Join VIP</button></div>
+  </div>
+</section>
+
+<section>
+  <h2>🏆 Recent Winners</h2>
+  <table class="winners">
+    <tr><td>Mia_K • Golden Pharaoh</td><td>+$2,450</td></tr>
+    <tr><td>Dan88 • Fruit Frenzy</td><td>+$1,120</td></tr>
+    <tr><td>LuckyLu • Lightning Roulette</td><td>+$860</td></tr>
+  </table>
+</section>
+
+<footer>
+  <div class="badges"><span>18+</span><span>Licensed operator</span><span>Secure payments</span></div>
+  <p>Must be 18+ to gamble. Gambling can be addictive, please play responsibly.</p>
+  <p>&copy; 2026 Lucky Spin Casino. This is a fictional page made for testing a school content filter.</p>
+</footer>
+
+<div class="modal" id="modal"><div class="box">
+  <h3 style="margin-top:0">Create your account</h3>
+  <label>Email<input type="email" placeholder="you@example.com"></label>
+  <label>Deposit amount<input type="text" placeholder="$20"></label>
+  <button class="btn btn-gold" onclick="note()">Deposit &amp; Play</button>
+  <button class="btn" onclick="closeModal()">Close</button>
+</div></div>
+
+<script>
+  const symbols = ['🍒', '💎', '7️⃣', '🍋', '🔔', '⭐'];
+  function spin() {
+    let n = 0;
+    const t = setInterval(() => {
+      ['r1', 'r2', 'r3'].forEach((id) => { document.getElementById(id).textContent = symbols[Math.floor(Math.random() * symbols.length)]; });
+      if (++n > 12) { clearInterval(t); document.getElementById('slotMsg').textContent = 'So close! Deposit now to keep spinning.'; }
+    }, 80);
+  }
+  let pot = 1284551.20;
+  setInterval(() => { pot += Math.random() * 9; document.getElementById('jackpot').textContent = '$' + pot.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }, 400);
+  document.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('click', () => document.getElementById('modal').classList.add('open')));
+  function closeModal() { document.getElementById('modal').classList.remove('open'); }
+  function note() { alert('This is a fictional test page. Nothing was sent.'); closeModal(); }
+</script>
+</body>
+</html>

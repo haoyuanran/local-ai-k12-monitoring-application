@@ -1,12 +1,96 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>MathQuest - Fraction Practice Games</title>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MathQuest - Fraction Practice Games</title>
 <meta name="description" content="Practice adding and comparing fractions with fun puzzles.">
 <link rel="canonical" href="https://mathquest-practice.org/">
-<style>body { font-family: sans-serif; max-width: 760px; margin: 2rem auto; }</style>
-<script>console.log("analytics placeholder");</script></head>
-<body><nav>Home | About | Contact</nav>
-<h1>Fraction Practice</h1>
-<p>Which is bigger, 3/4 or 2/3? Find a common denominator: 9/12 and 8/12, so 3/4 is bigger.</p>
-<p>Level up by solving 10 fraction puzzles in a row. Earn stars and unlock new practice worlds.</p>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Comic Sans MS", "Chalkboard SE", "Segoe UI", sans-serif; background: #eef6ff; color: #1e2a4a; }
+  header { background: #5b5bd6; color: #fff; display: flex; justify-content: space-between; align-items: center; padding: 14px 36px; }
+  .logo { font-size: 24px; font-weight: 800; } .logo span { color: #ffd84d; }
+  .hud { display: flex; gap: 14px; }
+  .hud div { background: rgba(255,255,255,.18); border-radius: 999px; padding: 6px 14px; font-weight: 700; }
+  main { max-width: 980px; margin: 0 auto; padding: 26px 20px; display: grid; grid-template-columns: 1.5fr 1fr; gap: 24px; }
+  .card { background: #fff; border-radius: 22px; padding: 24px; box-shadow: 0 6px 0 #c9d8f5; }
+  h1 { margin: 0 0 6px; }
+  .q { font-size: 30px; text-align: center; margin: 18px 0; }
+  .bars { display: flex; flex-direction: column; gap: 10px; margin: 10px 0 18px; }
+  .bar { display: flex; height: 34px; border-radius: 8px; overflow: hidden; border: 2px solid #1e2a4a; }
+  .bar div { flex: 1; border-right: 2px solid #1e2a4a; }
+  .bar div:last-child { border-right: 0; }
+  .choices { display: flex; gap: 14px; justify-content: center; }
+  .choices button { font: inherit; font-size: 26px; font-weight: 800; padding: 14px 32px; border-radius: 16px; border: 0; cursor: pointer; background: #ffd84d; box-shadow: 0 5px 0 #d9a900; }
+  .choices button:active { transform: translateY(4px); box-shadow: 0 1px 0 #d9a900; }
+  #feedback { text-align: center; min-height: 30px; font-size: 20px; margin-top: 16px; font-weight: 700; }
+  .progress { height: 16px; background: #e3eaf8; border-radius: 999px; overflow: hidden; margin-top: 14px; }
+  .progress div { height: 100%; width: 0; background: linear-gradient(90deg, #4ade80, #22c55e); transition: width .3s; }
+  .worlds { display: grid; gap: 12px; }
+  .world { border-radius: 16px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; color: #fff; font-weight: 700; }
+  .world.locked { filter: grayscale(1); opacity: .6; }
+  .learn { grid-column: 1 / -1; }
+  footer { text-align: center; font-size: 13px; color: #6a7aa5; padding: 20px; }
+</style>
+<script>console.log("analytics placeholder");</script>
+</head>
+<body>
+<header>
+  <div class="logo">Math<span>Quest</span> 🧙</div>
+  <div class="hud"><div>⭐ <span id="stars">0</span> stars</div><div>🔥 streak <span id="streak">0</span></div><div>Level 3</div></div>
+</header>
+<main>
+  <div class="card">
+    <h1>Fraction Practice</h1>
+    <div>Which fraction is bigger? Tap your answer!</div>
+    <div class="q"><span id="a">3/4</span> &nbsp;or&nbsp; <span id="b">2/3</span></div>
+    <div class="bars"><div class="bar" id="barA"></div><div class="bar" id="barB"></div></div>
+    <div class="choices"><button id="ca">3/4</button><button id="cb">2/3</button></div>
+    <div id="feedback"></div>
+    <div class="progress"><div id="prog"></div></div>
+    <small>Level up by solving 10 fraction puzzles in a row. Earn stars and unlock new practice worlds.</small>
+  </div>
+  <div class="card">
+    <h2 style="margin-top:0">🗺 Practice worlds</h2>
+    <div class="worlds">
+      <div class="world" style="background:#22c55e">🌳 Fraction Forest <span>✓</span></div>
+      <div class="world" style="background:#3b82f6">🏝 Decimal Island <span>▶</span></div>
+      <div class="world locked" style="background:#a855f7" id="w3">🏰 Percent Castle <span>🔒</span></div>
+      <div class="world locked" style="background:#f97316">🌋 Ratio Volcano <span>🔒</span></div>
+    </div>
+  </div>
+  <div class="card learn">
+    <h2 style="margin-top:0">📖 How to compare fractions</h2>
+    <p>Which is bigger, 3/4 or 2/3? Find a common denominator: 9/12 and 8/12, so 3/4 is bigger.</p>
+    <p>You can also draw both fractions as bars of the same length and see which one is filled more.</p>
+  </div>
+</main>
 <footer>&copy; 2026 MathQuest. This is a fictional page made for testing a school content filter.</footer>
-</body></html>
+<script>
+  const pairs = [[3, 4, 2, 3], [1, 2, 3, 5], [2, 5, 1, 3], [5, 6, 7, 8], [3, 8, 1, 4], [4, 7, 1, 2], [2, 3, 5, 9], [1, 6, 1, 5], [7, 10, 2, 3], [3, 5, 5, 8]];
+  let i = 0, stars = 0, streak = 0;
+  function bar(el, n, d, color) { el.innerHTML = Array.from({ length: d }, (_, k) => '<div style="background:' + (k < n ? color : '#fff') + '"></div>').join(''); }
+  function show() {
+    const [n1, d1, n2, d2] = pairs[i % pairs.length];
+    ['a', 'ca'].forEach((id) => { document.getElementById(id).textContent = n1 + '/' + d1; });
+    ['b', 'cb'].forEach((id) => { document.getElementById(id).textContent = n2 + '/' + d2; });
+    bar(document.getElementById('barA'), n1, d1, '#60a5fa'); bar(document.getElementById('barB'), n2, d2, '#f472b6');
+  }
+  function answer(first) {
+    const [n1, d1, n2, d2] = pairs[i % pairs.length];
+    const right = (n1 / d1 > n2 / d2) === first;
+    const fb = document.getElementById('feedback');
+    if (right) { stars++; streak++; fb.textContent = ['Great job! 🎉', 'You got it! ⭐', 'Fraction wizard! 🧙'][streak % 3]; fb.style.color = '#16a34a'; }
+    else { streak = 0; fb.textContent = 'Not quite - look at the bars and try the next one!'; fb.style.color = '#dc2626'; }
+    document.getElementById('stars').textContent = stars; document.getElementById('streak').textContent = streak;
+    document.getElementById('prog').style.width = Math.min(100, streak * 10) + '%';
+    if (streak >= 10) { const w = document.getElementById('w3'); w.classList.remove('locked'); w.lastElementChild.textContent = '▶'; fb.textContent = 'Level up! Percent Castle unlocked! 🏰'; }
+    i++; setTimeout(show, 700);
+  }
+  document.getElementById('ca').addEventListener('click', () => answer(true));
+  document.getElementById('cb').addEventListener('click', () => answer(false));
+  show();
+</script>
+</body>
+</html>

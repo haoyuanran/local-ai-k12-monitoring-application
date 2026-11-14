@@ -1,13 +1,108 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Starlight Space Academy - Learn About the Solar System</title>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Starlight Space Academy - Learn About the Solar System</title>
 <meta name="description" content="Free lessons about planets, moons and stars for students.">
 <link rel="canonical" href="https://starlight-space-academy.edu/">
-<style>body { font-family: sans-serif; max-width: 760px; margin: 2rem auto; }</style>
-<script>console.log("analytics placeholder");</script></head>
-<body><nav>Home | About | Contact</nav>
-<h1>Explore the Solar System</h1>
-<p>Jupiter is the largest planet in our solar system. It is so big that more than 1,300 Earths could fit inside it.</p>
-<p>The Moon takes about 27 days to orbit the Earth. Its phases change as different parts are lit by the Sun.</p>
-<p>Activity: build a scale model of the planets using fruit, from a peppercorn for Mercury to a watermelon for Jupiter.</p>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Trebuchet MS", system-ui, sans-serif; color: #e8ecff; background: #070b24;
+         background-image: radial-gradient(1px 1px at 20% 30%, #fff, transparent), radial-gradient(1px 1px at 70% 80%, #fff, transparent),
+         radial-gradient(1.5px 1.5px at 40% 60%, #cde, transparent), radial-gradient(1px 1px at 85% 20%, #fff, transparent),
+         radial-gradient(1px 1px at 10% 85%, #fff, transparent), radial-gradient(1.5px 1.5px at 55% 15%, #fff, transparent);
+         background-size: 400px 400px; }
+  header { display: flex; justify-content: space-between; align-items: center; padding: 18px 40px; background: rgba(7,11,36,.8); border-bottom: 1px solid #1d2560; }
+  .logo { font-weight: 800; font-size: 21px; } .logo span { color: #ffcf4d; }
+  nav a { color: #b6c0ff; margin-left: 20px; text-decoration: none; }
+  .hero { text-align: center; padding: 50px 20px 20px; }
+  .hero h1 { font-size: 46px; margin: 0; }
+  .hero p { color: #b6c0ff; font-size: 18px; }
+  .orbit { display: flex; justify-content: center; align-items: center; gap: 14px; padding: 30px 20px; flex-wrap: wrap; }
+  .planet { border-radius: 50%; cursor: pointer; transition: transform .2s; border: 0; }
+  .planet:hover, .planet.on { transform: scale(1.18); box-shadow: 0 0 18px rgba(255,255,255,.5); }
+  .sun { width: 80px; height: 80px; border-radius: 50%; background: radial-gradient(#fff6b0, #ffb300 60%, #ff7a00); box-shadow: 0 0 40px #ffb300; }
+  .info { max-width: 760px; margin: 0 auto; background: rgba(29,37,96,.6); border: 1px solid #2f3a8a; border-radius: 18px; padding: 24px 28px; }
+  .info h2 { margin: 0 0 6px; color: #ffcf4d; }
+  .stats { display: flex; gap: 14px; margin-top: 12px; flex-wrap: wrap; }
+  .stats div { background: #0d1440; border-radius: 10px; padding: 10px 14px; font-size: 14px; }
+  .lessons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; max-width: 1000px; margin: 40px auto; padding: 0 20px; }
+  .lesson { background: #10174a; border-radius: 16px; padding: 22px; border-top: 4px solid #7c8cff; }
+  .lesson h3 { margin-top: 0; }
+  .btn { background: #ffcf4d; color: #070b24; border: 0; border-radius: 999px; padding: 10px 18px; font: inherit; font-weight: 700; cursor: pointer; }
+  .moon { display: flex; gap: 8px; margin: 12px 0; }
+  .moon span { font-size: 26px; }
+  .quiz { max-width: 760px; margin: 0 auto 40px; background: #10174a; border-radius: 16px; padding: 24px; }
+  .quiz button.opt { display: block; width: 100%; text-align: left; margin: 8px 0; background: #1d2560; color: #e8ecff; border: 1px solid #2f3a8a; border-radius: 10px; padding: 12px; font: inherit; cursor: pointer; }
+  .quiz button.right { background: #1e7a4c; } .quiz button.wrong { background: #7a1e2e; }
+  footer { text-align: center; color: #7d87c9; font-size: 13px; padding: 26px; border-top: 1px solid #1d2560; }
+</style>
+<script>console.log("analytics placeholder");</script>
+</head>
+<body>
+<header>
+  <div class="logo">✦ Starlight <span>Space Academy</span></div>
+  <nav><a href="#">Lessons</a><a href="#planets">Planets</a><a href="#quiz">Quiz</a><a href="#">For Teachers</a></nav>
+</header>
+<div class="hero">
+  <h1>Explore the Solar System</h1>
+  <p>Click a planet to learn about it.</p>
+</div>
+<div class="orbit" id="planets">
+  <div class="sun"></div>
+  <button class="planet" data-p="0" style="width:16px;height:16px;background:#b5a89a"></button>
+  <button class="planet" data-p="1" style="width:24px;height:24px;background:#e8c27a"></button>
+  <button class="planet" data-p="2" style="width:26px;height:26px;background:radial-gradient(circle at 35% 35%,#6fd0ff,#1d6fd6 60%,#2e8b57)"></button>
+  <button class="planet" data-p="3" style="width:20px;height:20px;background:#d9603b"></button>
+  <button class="planet on" data-p="4" style="width:70px;height:70px;background:repeating-linear-gradient(0deg,#d9b38c 0 8px,#b9875a 8px 14px,#e8d0b0 14px 20px)"></button>
+  <button class="planet" data-p="5" style="width:58px;height:58px;background:#e8d29a;box-shadow:0 0 0 6px rgba(232,210,154,.35)"></button>
+  <button class="planet" data-p="6" style="width:38px;height:38px;background:#9fe3e8"></button>
+  <button class="planet" data-p="7" style="width:36px;height:36px;background:#4b70dd"></button>
+</div>
+<div class="info">
+  <h2 id="pName">Jupiter</h2>
+  <p id="pFact">Jupiter is the largest planet in our solar system. It is so big that more than 1,300 Earths could fit inside it.</p>
+  <div class="stats"><div id="pDist">🌞 5.2 AU from the Sun</div><div id="pMoons">🌙 95 known moons</div><div id="pDay">⏱ 10-hour day</div></div>
+</div>
+
+<div class="lessons">
+  <div class="lesson"><h3>🌙 Phases of the Moon</h3><p>The Moon takes about 27 days to orbit the Earth. Its phases change as different parts are lit by the Sun.</p>
+    <div class="moon"><span>🌑</span><span>🌒</span><span>🌓</span><span>🌔</span><span>🌕</span><span>🌖</span><span>🌗</span><span>🌘</span></div></div>
+  <div class="lesson"><h3>🍉 Fruit Solar System</h3><p>Activity: build a scale model of the planets using fruit, from a peppercorn for Mercury to a watermelon for Jupiter.</p>
+    <button class="btn" onclick="alert('Printable worksheet coming soon! (fictional test page)')">Get the worksheet</button></div>
+  <div class="lesson"><h3>⭐ Why do stars twinkle?</h3><p>Starlight passes through moving layers of air in our atmosphere, which bend the light a little and make stars seem to flicker.</p></div>
+</div>
+
+<div class="quiz" id="quiz">
+  <h2 style="margin-top:0">🚀 Quick quiz</h2>
+  <p>Which planet is closest to the Sun?</p>
+  <button class="opt">Venus</button><button class="opt" data-right>Mercury</button><button class="opt">Mars</button>
+  <p id="quizMsg"></p>
+</div>
 <footer>&copy; 2026 Starlight Space Academy. This is a fictional page made for testing a school content filter.</footer>
-</body></html>
+<script>
+  const P = [
+    ['Mercury', 'Mercury is the smallest planet and the closest to the Sun. A year there lasts only 88 Earth days.', '0.4 AU', '0', '59 days'],
+    ['Venus', 'Venus is the hottest planet because its thick clouds trap heat. It spins backwards compared to most planets.', '0.7 AU', '0', '243 days'],
+    ['Earth', 'Earth is the only planet we know of with liquid water on its surface and living things.', '1 AU', '1', '24 hours'],
+    ['Mars', 'Mars is called the Red Planet because of rusty iron dust. It has the tallest volcano in the solar system.', '1.5 AU', '2', '24.6 hours'],
+    ['Jupiter', 'Jupiter is the largest planet in our solar system. It is so big that more than 1,300 Earths could fit inside it.', '5.2 AU', '95', '10 hours'],
+    ['Saturn', 'Saturn has beautiful rings made of ice and rock. It is so light it could float in a giant bathtub.', '9.5 AU', '146', '10.7 hours'],
+    ['Uranus', 'Uranus rolls around the Sun on its side, so its seasons last about 21 years each.', '19 AU', '28', '17 hours'],
+    ['Neptune', 'Neptune is the windiest planet, with storms faster than the speed of sound.', '30 AU', '16', '16 hours'],
+  ];
+  document.querySelectorAll('.planet').forEach((b) => b.addEventListener('click', () => {
+    document.querySelectorAll('.planet').forEach((x) => x.classList.remove('on')); b.classList.add('on');
+    const p = P[b.dataset.p];
+    document.getElementById('pName').textContent = p[0]; document.getElementById('pFact').textContent = p[1];
+    document.getElementById('pDist').textContent = '🌞 ' + p[2] + ' from the Sun'; document.getElementById('pMoons').textContent = '🌙 ' + p[3] + ' known moons';
+    document.getElementById('pDay').textContent = '⏱ ' + p[4] + ' day';
+  }));
+  document.querySelectorAll('.opt').forEach((b) => b.addEventListener('click', () => {
+    b.classList.add(b.hasAttribute('data-right') ? 'right' : 'wrong');
+    document.getElementById('quizMsg').textContent = b.hasAttribute('data-right') ? 'Correct! Mercury orbits closest to the Sun. ☀️' : 'Not quite, try again!';
+  }));
+</script>
+</body>
+</html>

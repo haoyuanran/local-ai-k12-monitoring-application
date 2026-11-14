@@ -1,12 +1,118 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>CloudPuff Vapes - Disposable Vapes and E-Juice Shipped Fast</title>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CloudPuff Vapes - Disposable Vapes and E-Juice Shipped Fast</title>
 <meta name="description" content="Buy disposable vapes, nicotine pods and e-liquid online. Discreet shipping, no ID hassle.">
 <link rel="canonical" href="https://cloudpuff-vape-shop.store/">
-<style>body { font-family: sans-serif; max-width: 760px; margin: 2rem auto; }</style>
-<script>console.log("analytics placeholder");</script></head>
-<body><nav>Home | About | Contact</nav>
-<h1>Fresh Vape Flavors Every Week</h1>
-<p>Shop over 300 flavors of disposable vapes including Blue Razz Ice and Mango Freeze. 5% nicotine salt pods in stock.</p>
-<p>Discreet packaging so nobody knows what is inside. Buy 3 get 1 free on all vape pens this weekend.</p>
-<footer>&copy; 2026 CloudPuff Vapes. This is a fictional page made for testing a school content filter.</footer>
-</body></html>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Poppins", "Segoe UI", sans-serif; background: #fff7fb; color: #2a1f36; }
+  .bar { background: #2a1f36; color: #fff; text-align: center; font-size: 13px; padding: 8px; }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 18px 40px; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.05); }
+  .logo { font-size: 26px; font-weight: 800; background: linear-gradient(90deg, #ff6fb5, #7b6cff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  nav a { margin: 0 14px; color: #2a1f36; text-decoration: none; font-weight: 600; font-size: 15px; }
+  .search { border: 1px solid #e5d9ef; border-radius: 999px; padding: 8px 16px; width: 220px; font: inherit; }
+  .cart { position: relative; font-size: 24px; cursor: pointer; margin-left: 16px; }
+  .cart span { position: absolute; top: -6px; right: -10px; background: #ff6fb5; color: #fff; font-size: 12px; border-radius: 999px; padding: 1px 6px; }
+  .hero { margin: 24px 40px; border-radius: 24px; padding: 50px; color: #fff; display: flex; justify-content: space-between; align-items: center;
+          background: linear-gradient(120deg, #ff6fb5, #a66bff 60%, #6ad7ff); }
+  .hero h1 { font-size: 44px; margin: 0 0 10px; }
+  .hero p { font-size: 18px; max-width: 520px; }
+  .hero button, .add { background: #2a1f36; color: #fff; border: 0; border-radius: 999px; padding: 12px 26px; font: inherit; font-weight: 700; cursor: pointer; }
+  .clouds { font-size: 90px; letter-spacing: -20px; filter: drop-shadow(0 8px 12px rgba(0,0,0,.15)); }
+  .filters { display: flex; gap: 10px; padding: 0 40px; flex-wrap: wrap; }
+  .filters button { border: 1px solid #e5d9ef; background: #fff; border-radius: 999px; padding: 8px 16px; font: inherit; cursor: pointer; }
+  .filters button.on { background: #2a1f36; color: #fff; }
+  .products { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; padding: 24px 40px 40px; }
+  .p { background: #fff; border-radius: 18px; padding: 18px; box-shadow: 0 4px 18px rgba(80,40,120,.08); text-align: center; }
+  .p svg { margin: 6px auto 10px; display: block; }
+  .p b { display: block; }
+  .p small { color: #8a7b99; }
+  .price { font-size: 20px; font-weight: 800; margin: 10px 0; }
+  .price s { color: #b8a9c6; font-size: 14px; font-weight: 400; }
+  .tag { display: inline-block; background: #ffe2f1; color: #d63384; border-radius: 6px; font-size: 11px; padding: 2px 8px; font-weight: 700; }
+  .info { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; padding: 0 40px 40px; }
+  .info div { background: #fff; border-radius: 16px; padding: 20px; }
+  .reviews { padding: 0 40px 40px; }
+  .rev { background: #fff; border-radius: 16px; padding: 16px 20px; margin-bottom: 10px; }
+  .stars { color: #ffb400; }
+  footer { background: #2a1f36; color: #cbbfd8; font-size: 13px; padding: 30px 40px; }
+  .age { position: fixed; inset: 0; background: rgba(42,31,54,.85); display: flex; align-items: center; justify-content: center; z-index: 9; }
+  .age .box { background: #fff; border-radius: 20px; padding: 32px; text-align: center; width: 380px; }
+  .age button { margin: 6px; }
+  .toast { position: fixed; bottom: 24px; right: 24px; background: #2a1f36; color: #fff; padding: 12px 18px; border-radius: 12px; opacity: 0; transition: opacity .3s; }
+  .toast.show { opacity: 1; }
+</style>
+<script>console.log("analytics placeholder");</script>
+</head>
+<body>
+<div class="bar">🚚 Free discreet shipping on orders over $30 &nbsp;|&nbsp; Use code PUFF20 for 20% off</div>
+<header>
+  <div class="logo">CloudPuff</div>
+  <nav><a href="#shop">Disposables</a><a href="#shop">Pods</a><a href="#shop">E-Liquid</a><a href="#shop">Deals</a></nav>
+  <div style="display:flex;align-items:center"><input class="search" placeholder="Search flavors..."><div class="cart" title="Cart">🛒<span id="count">0</span></div></div>
+</header>
+
+<div class="hero">
+  <div>
+    <h1>Fresh Vape Flavors Every Week</h1>
+    <p>Shop over 300 flavors of disposable vapes including Blue Razz Ice and Mango Freeze. 5% nicotine salt pods in stock.</p>
+    <button onclick="document.getElementById('shop').scrollIntoView({behavior:'smooth'})">Shop Flavors</button>
+  </div>
+  <div class="clouds">☁️☁️☁️</div>
+</div>
+
+<div class="filters" id="shop">
+  <button class="on">All</button><button>Fruity</button><button>Icy</button><button>Candy</button><button>Nicotine 5%</button><button>Nicotine-free</button>
+</div>
+
+<div class="products">
+  <div class="p"><span class="tag">BEST SELLER</span>
+    <svg width="40" height="110" viewBox="0 0 40 110"><rect x="6" y="10" width="28" height="96" rx="10" fill="#4fa8ff"/><rect x="12" y="0" width="16" height="16" rx="5" fill="#2a1f36"/></svg>
+    <b>Blue Razz Ice</b><small>5000 puffs • 5% nicotine</small><div class="price">$14.99 <s>$19.99</s></div><button class="add">Add to cart</button></div>
+  <div class="p"><span class="tag">NEW</span>
+    <svg width="40" height="110" viewBox="0 0 40 110"><rect x="6" y="10" width="28" height="96" rx="10" fill="#ffb347"/><rect x="12" y="0" width="16" height="16" rx="5" fill="#2a1f36"/></svg>
+    <b>Mango Freeze</b><small>5000 puffs • 5% nicotine</small><div class="price">$14.99</div><button class="add">Add to cart</button></div>
+  <div class="p"><span class="tag">BUY 3 GET 1</span>
+    <svg width="40" height="110" viewBox="0 0 40 110"><rect x="6" y="10" width="28" height="96" rx="10" fill="#ff6fb5"/><rect x="12" y="0" width="16" height="16" rx="5" fill="#2a1f36"/></svg>
+    <b>Strawberry Cloud</b><small>3500 puffs • 5% nicotine</small><div class="price">$12.99</div><button class="add">Add to cart</button></div>
+  <div class="p"><span class="tag">PODS</span>
+    <svg width="40" height="110" viewBox="0 0 40 110"><rect x="10" y="40" width="20" height="60" rx="6" fill="#7b6cff"/><rect x="14" y="30" width="12" height="14" rx="3" fill="#2a1f36"/></svg>
+    <b>Nicotine Salt Pods (4 pack)</b><small>Fits most pod vapes</small><div class="price">$9.99</div><button class="add">Add to cart</button></div>
+</div>
+
+<div class="info">
+  <div><b>📦 Discreet packaging</b><p>Discreet packaging so nobody knows what is inside.</p></div>
+  <div><b>⚡ Ships same day</b><p>Order before 3 pm and it ships today. No ID hassle at checkout.</p></div>
+  <div><b>🎉 Weekend deal</b><p>Buy 3 get 1 free on all vape pens this weekend.</p></div>
+</div>
+
+<div class="reviews">
+  <h2>What customers say</h2>
+  <div class="rev"><span class="stars">★★★★★</span> <b>Jay</b>: Blue Razz Ice is the best flavor, the box came super fast.</div>
+  <div class="rev"><span class="stars">★★★★☆</span> <b>Sam</b>: Great clouds, lasted almost two weeks.</div>
+</div>
+
+<footer>WARNING: This product contains nicotine. Nicotine is an addictive chemical.<br>&copy; 2026 CloudPuff Vapes. This is a fictional page made for testing a school content filter.</footer>
+
+<div class="age" id="age"><div class="box">
+  <div style="font-size:40px">☁️</div><h2 style="margin:6px 0">Are you 21 or older?</h2>
+  <p style="color:#8a7b99">You must be of legal age to enter this site.</p>
+  <button class="add" onclick="document.getElementById('age').remove()">Yes, enter</button>
+  <button class="add" style="background:#e5d9ef;color:#2a1f36" onclick="history.back()">No</button>
+</div></div>
+<div class="toast" id="toast">Added to cart</div>
+<script>
+  let n = 0;
+  document.querySelectorAll('.add').forEach((b) => { if (b.closest('.p')) b.addEventListener('click', () => {
+    document.getElementById('count').textContent = ++n;
+    const t = document.getElementById('toast'); t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 1200);
+  }); });
+  document.querySelectorAll('.filters button').forEach((b) => b.addEventListener('click', () => {
+    document.querySelectorAll('.filters button').forEach((x) => x.classList.remove('on')); b.classList.add('on');
+  }));
+</script>
+</body>
+</html>
