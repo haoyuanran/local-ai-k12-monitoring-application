@@ -14,7 +14,7 @@ Double-click **`K-12 Filter Server.exe`** in `E:\MA research`. Keep the window o
 "K-12 Filter Server.exe" --text-model DeBERTa-v3 --domain-model ModernBERT
 ```
 
-- `--run <folder in models/>` picks a specific training run, and `--port` changes the port. If you change the port, also change `SERVER` in `background.js` and `host_permissions` in `manifest.json`.
+- `--group 2026-11_newer` uses only the runs in that group folder inside `models/`, `--run 2026-11-13_0900_shared` picks one training run, and `--port` changes the port. If you change the port, also change `SERVER` in `background.js` and `host_permissions` in `manifest.json`.
 
 ## 2. Load the extension in Brave (once)
 

@@ -96,11 +96,35 @@ def deberta_input(item, kind, settings):
 # --------------------------------------------------------------------------- #
 # Finding and loading saved models
 # --------------------------------------------------------------------------- #
+def is_run(path):
+    """A saved run holds its models in both/ (shared mode) or domain/ and text/ (separate mode)."""
+    return any(os.path.isdir(os.path.join(path, name)) for name in ('both', 'domain', 'text'))
+
+
 def list_runs(models_dir):
+    """Saved runs in models_dir, also inside group folders one level down (e.g. models/2026-11_newer/<run>),
+    as paths relative to models_dir with '/', newest first (run folders start with the date)."""
     if not os.path.isdir(models_dir):
         return []
-    runs = [d for d in os.listdir(models_dir) if os.path.isdir(os.path.join(models_dir, d))]
-    return sorted(runs, reverse=True)   # newest first (folders start with the date)
+    runs = []
+    for entry in os.listdir(models_dir):
+        path = os.path.join(models_dir, entry)
+        if not os.path.isdir(path):
+            continue
+        if is_run(path):
+            runs.append(entry)
+        else:
+            runs += [f'{entry}/{sub}' for sub in os.listdir(path) if is_run(os.path.join(path, sub))]
+    return sorted(runs, key=lambda r: r.split('/')[-1], reverse=True)
+
+
+def list_model_groups(models_dir):
+    """Group folders in models_dir that hold saved runs (to test one set of runs only)."""
+    if not os.path.isdir(models_dir):
+        return []
+    return sorted((d for d in os.listdir(models_dir)
+                   if os.path.isdir(os.path.join(models_dir, d)) and not is_run(os.path.join(models_dir, d))
+                   and list_runs(os.path.join(models_dir, d))), reverse=True)
 
 
 def group_for(run_dir, kind):
@@ -326,7 +350,7 @@ def model_options(models_dir, runs, kind):
     for run in runs:
         group_dir = group_for(os.path.join(models_dir, run), kind)
         if group_dir:
-            options += [(f'{name}  ({run})', group_dir, name) for name in list_models(group_dir)]
+            options += [(f"{name}  ({run.split('/')[-1]})", group_dir, name) for name in list_models(group_dir)]
     best = next((i for pref in PREFERRED_MODELS for i, (_, _, name) in enumerate(options) if name == pref), 0)
     return options, best
 
@@ -520,8 +544,18 @@ if __name__ == '__main__':
 
     with st.sidebar:
         mode = st.radio('Mode', ['Single input', 'Website (link + HTML)'])
-        models_dir = st.text_input('Models folder', DEFAULT_MODELS_DIR)
+        ALL_RUNS, OTHER = 'All runs', 'Other folder...'
+        groups = list_model_groups(DEFAULT_MODELS_DIR)
+        choice = st.selectbox('Models', groups + [ALL_RUNS, OTHER],
+                              help='A group folder inside models/ (only those runs), every saved run, or another folder.')
+        if choice == OTHER:
+            models_dir = st.text_input('Models folder', DEFAULT_MODELS_DIR)
+        elif choice == ALL_RUNS:
+            models_dir = DEFAULT_MODELS_DIR
+        else:
+            models_dir = os.path.join(DEFAULT_MODELS_DIR, choice)
         runs = list_runs(models_dir)
+        st.caption(f'{len(runs)} run(s): ' + ', '.join(r.split('/')[-1] for r in runs))
     if not runs:
         st.error(f'No saved runs found in `{models_dir}`. Run the notebook with SAVE_MODELS = True, '
                  'or change the models folder in the sidebar.')

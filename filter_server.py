@@ -1,6 +1,6 @@
 """Local filter server for the browser extension in browser_extension/.
 
-Usage: python filter_server.py [--port 8765] [--domain-model NAME] [--text-model NAME] [--run RUN]
+Usage: python filter_server.py [--port 8765] [--domain-model NAME] [--text-model NAME] [--group GROUP] [--run RUN]
 
 The extension sends each page's address and visible text here; the saved models (models/) decide whether
 it is blocked, with exactly the same steps as the tester's "Website (link + HTML)" mode (model_tester.py).
@@ -26,9 +26,15 @@ lock = threading.Lock()           # one check at a time: the models share one GP
 cache = {}
 
 
-def choose_model(kind, wanted, run):
+def choose_model(kind, wanted, run, group=None):
     """(group folder, model name, label) for one kind of input: the requested model, else the preferred one."""
-    runs = [run] if run else mt.list_runs(MODELS_DIR)
+    runs = mt.list_runs(MODELS_DIR)
+    if group:   # only the runs in one group folder, e.g. models/2026-11_newer
+        runs = [r for r in runs if r.split('/')[0] == group]
+    if run:     # a run folder's name (or its path inside models/)
+        runs = [r for r in runs if run in (r, r.split('/')[-1])]
+    if not runs:
+        raise SystemExit(f'No saved run matches --group {group} --run {run} in {MODELS_DIR}.')
     options, best = mt.model_options(MODELS_DIR, runs, kind)
     if not options:
         raise SystemExit(f'No saved {kind} model found in {MODELS_DIR}.')
@@ -137,11 +143,12 @@ def main():
     parser.add_argument('--port', type=int, default=8765)
     parser.add_argument('--domain-model', help="e.g. 'DeBERTa-v3-large' (default: the best saved one)")
     parser.add_argument('--text-model', help="e.g. 'DeBERTa-v3' (default: the best saved one)")
+    parser.add_argument('--group', help='only use runs in this group folder inside models/, e.g. 2026-11_newer')
     parser.add_argument('--run', help='only use models from this run folder, e.g. 2026-11-13_0900_shared')
     args = parser.parse_args()
 
-    Handler.models = dict(domain=choose_model('domain', args.domain_model, args.run),
-                          text=choose_model('text', args.text_model, args.run))
+    Handler.models = dict(domain=choose_model('domain', args.domain_model, args.run, args.group),
+                          text=choose_model('text', args.text_model, args.run, args.group))
     print('K-12 filter server (research prototype)')
     print(f"  domain model: {Handler.models['domain']['label']}")
     print(f"  text model:   {Handler.models['text']['label']}")
