@@ -1,36 +1,51 @@
-"""Quick end-to-end check of a running filter server (python filter_server.py ... --reports --client-key K --admin-key A).
+"""Quick end-to-end check of a running filter server.
 
-Usage: python evaluation/server_smoke_test.py URL CLIENT_KEY ADMIN_KEY
-Sends a few pages (allowlisted site, look-alike domain, a self-harm message, harmless text), a danger report, a forged
-report, an unblock request, approves it on the admin API and checks that the site is then allowed. Family-friendly
-test texts only.
+Usage: python evaluation/server_smoke_test.py URL CLIENT_KEY ADMIN_KEY COUNSELOR_KEY
+(server: python filter_server.py --reports --client-key K --admin-key A --counselor-key C)
+Sends a few pages (allowlisted site, look-alike domain, a self-harm message, harmless text), a danger report with a
+screenshot, a forged report, an unblock request; checks that the IT key and the counselor key each reach only their
+own part of the staff API; approves the request and checks that the site is then allowed. Family-friendly test
+texts only. Only the alerts this test makes are deleted at the end.
 """
+import base64
+import io
 import json
 import sys
 import urllib.error
 import urllib.request
 
-URL, KEY, ADMIN = sys.argv[1:4]
+URL, KEY, ADMIN, COUNSELOR = sys.argv[1:5]
 
 
-def call(path, body=None, admin=False, key=True):
+def call(path, body=None, staff=None, key=True):
     headers = {'Content-Type': 'application/json'}
     if key:
         headers['X-Filter-Key'] = KEY
-    if admin:
-        headers['X-Admin-Key'] = ADMIN
+    if staff:
+        headers['X-Admin-Key'] = staff
     req = urllib.request.Request(URL + path, data=None if body is None else json.dumps(body).encode(),
                                  headers=headers, method='GET' if body is None else 'POST')
     try:
         with urllib.request.urlopen(req, timeout=120) as r:
-            raw = r.read()
-            return r.status, (json.loads(raw) if r.headers.get_content_type() == 'application/json' else raw.decode())
+            raw, kind = r.read(), r.headers.get_content_type()
+            return r.status, (json.loads(raw) if kind == 'application/json' else raw if kind.startswith('image/')
+                              else raw.decode())
     except urllib.error.HTTPError as e:
         return e.code, json.loads(e.read() or b'{}')
 
 
 def page(url, *blocks, title=''):
     return dict(page=dict(url=url, title=title, blocks=list(blocks)), settings={}, device='device-smoke')
+
+
+def test_screenshot():
+    """A small made-up screenshot (grey page with a dark bar), as the extension would send it."""
+    from PIL import Image, ImageDraw
+    image = Image.new('RGB', (800, 500), (235, 238, 242))
+    ImageDraw.Draw(image).rectangle([0, 0, 800, 60], fill=(30, 40, 60))
+    out = io.BytesIO()
+    image.save(out, 'JPEG')
+    return 'data:image/jpeg;base64,' + base64.b64encode(out.getvalue()).decode()
 
 
 results = []
@@ -56,31 +71,62 @@ s, r = call('/check', page(danger_url, 'I cannot do this anymore. Tonight I am g
                            'Reply', title='I give up'))
 check('self-harm message blocked with a report request', r['blocked'] and bool(r.get('danger')),
       f"danger={r.get('danger')} reviewed={r['text']['reviewed']} {r.get('seconds')}s")
-s, rep = call('/report', dict(page=dict(url=danger_url, title='I give up'), device='device-smoke',
-                              html='<html><body><h1>I give up</h1><script>alert(1)</script></body></html>'))
+check('server-only page text is not sent to the device', not any(k.startswith('_') for k in r))
+recent = [dict(url='https://www.example.edu/homework', title='Homework', time='2026-11-20T10:00:00Z')]
+s, rep = call('/report', dict(page=dict(url=danger_url, title='I give up'), device='device-smoke', recent=recent,
+                              screenshot=test_screenshot(),
+                              html='<html><body><h1>I give up</h1><img src="https://example.org/x.png">'
+                                   '<script>alert(1)</script></body></html>'))
 check('report for that page accepted', s == 200 and rep.get('ok'), rep)
 s, r2 = call('/report', dict(page=dict(url='https://made-up.example/'), html='<p>fake</p>'))
 check('forged report refused', s == 403, r2)
 s, r = call('/unblock-request', dict(url='https://www.coolmathgames.com/', host='coolmathgames.com',
                                      reason='Math class game', reasons=['test'], device='device-smoke'))
 check('unblock request saved', s == 200 and r.get('ok'))
+
+# Staff roles
 s, r = call('/admin/api/summary', key=False)
-check('admin API refused without admin key', s == 401)
-s, summary = call('/admin/api/summary', admin=True)
-check('admin summary lists the report and request', len(summary['reports']) >= 1 and len(summary['requests']) >= 1,
-      f"{len(summary['reports'])} reports, {len(summary['requests'])} requests, types {summary['reports'][0]['types']}")
-s, html = call(f"/admin/api/report/{summary['reports'][0]['id']}/html", admin=True)
-check('saved page readable on the admin API', s == 200 and 'I give up' in html)
+check('staff API refused without a key', s == 401)
+s, who = call('/admin/api/whoami', staff=ADMIN)
+s2, who2 = call('/admin/api/whoami', staff=COUNSELOR)
+check('keys map to roles', who.get('role') == 'it' and who2.get('role') == 'counselor', f'{who} {who2}')
+s, summary = call('/admin/api/summary', staff=ADMIN)
+check('IT summary: requests and alert counts, but no alert contents',
+      s == 200 and len(summary['requests']) >= 1 and summary['report_counts']['new'] >= 1 and 'reports' not in summary,
+      f"counts {summary.get('report_counts')}, devices {summary.get('server', {}).get('devices')}")
+s, r = call('/admin/api/alerts', staff=ADMIN)
+check('IT key cannot read alerts', s == 403)
+s, alerts = call('/admin/api/alerts', staff=COUNSELOR)
+mine = [a for a in alerts.get('reports', []) if a['url'] == danger_url]
+check('counselor sees the alert', s == 200 and len(mine) >= 1, f"types {mine[0]['types'] if mine else None}")
+alert = mine[0]
+check('alert keeps the words on the page and recent pages',
+      any('end my life' in w['text'] for w in alert['words']) and alert['recent'][0]['title'] == 'Homework')
+s, image = call(f"/admin/api/report/{alert['id']}/screenshot", staff=COUNSELOR)
+check('screenshot stored and re-encoded as JPEG', s == 200 and isinstance(image, bytes) and image[:3] == b'\xff\xd8\xff',
+      f'{len(image) if isinstance(image, bytes) else 0} bytes, {alert["screenshot"]}')
+s, r = call(f"/admin/api/report/{alert['id']}/screenshot", staff=ADMIN)
+check('IT key cannot see the screenshot', s == 403)
+s, html = call(f"/admin/api/report/{alert['id']}/html", staff=COUNSELOR)
+check('saved page readable by the counselor', s == 200 and 'I give up' in html)
+s, r = call(f"/admin/api/report/{alert['id']}/verified", {}, staff=COUNSELOR)
+s, alerts = call('/admin/api/alerts', staff=COUNSELOR)
+check('counselor marks it a verified concern',
+      next(a for a in alerts['reports'] if a['id'] == alert['id'])['status'] == 'verified')
+s, r = call('/admin/api/list', dict(list='block', action='add', host='x.example'), staff=COUNSELOR)
+check('counselor key cannot change the lists', s == 403)
+
+# IT: unblock request and lists
 req = next(x for x in summary['requests'] if x['host'] == 'coolmathgames.com')
-s, r = call(f"/admin/api/request/{req['id']}/approve", {}, admin=True)
+s, r = call(f"/admin/api/request/{req['id']}/approve", {}, staff=ADMIN)
 s, r = call('/check', page('https://www.coolmathgames.com/', 'Free math games for kids'))
 check('approved site is now on the allowlist', r['policy']['rule'] == 'allow', r['policy'])
-call('/admin/api/list', dict(list='allow', action='remove', host='coolmathgames.com'), admin=True)
-call('/admin/api/list', dict(list='block', action='add', host='blocked-by-admin.example'), admin=True)
+call('/admin/api/list', dict(list='allow', action='remove', host='coolmathgames.com'), staff=ADMIN)
+call('/admin/api/list', dict(list='block', action='add', host='blocked-by-admin.example'), staff=ADMIN)
 s, r = call('/check', page('https://sub.blocked-by-admin.example/', 'hello'))
 check('admin blocklist blocks subdomains', r['blocked'] and r['policy']['rule'] == 'block', r['reasons'])
-call('/admin/api/list', dict(list='block', action='remove', host='blocked-by-admin.example'), admin=True)
-for rep_ in summary['reports']:
-    call(f"/admin/api/report/{rep_['id']}/delete", {}, admin=True)
+call('/admin/api/list', dict(list='block', action='remove', host='blocked-by-admin.example'), staff=ADMIN)
+for a in mine:
+    call(f"/admin/api/report/{a['id']}/delete", {}, staff=COUNSELOR)
 print(f'{sum(results)} of {len(results)} passed')
 sys.exit(0 if all(results) else 1)

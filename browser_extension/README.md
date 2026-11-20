@@ -15,7 +15,8 @@ Useful options (`python filter_server.py --help` lists them all):
 | Option | What it does |
 |---|---|
 | `--host 0.0.0.0 --client-key KEY` | Serve the whole school network; every device must send KEY |
-| `--admin-key KEY` | Key for the admin dashboard (default: a new random key, printed at start) |
+| `--admin-key KEY` | Key for the IT admin console `/admin` (default: a new random key, printed at start) |
+| `--counselor-key KEY` | Key for the counselor console `/counselor` (default: a new random key, printed at start) |
 | `--reports` | Store danger reports (off by default); `--report-days 7` deletes them after 7 days |
 | `--reviewer google/gemma-4-E2B-it` | A small local LLM reviews the pieces the text model flags (about 2.7 GB of GPU memory). Off by default: in testing it removed some wrong blocks but missed more blocked text (see `evaluation/LOG.md`, section 7) |
 | `--cert FILE --keyfile FILE` | HTTPS with a certificate from the school's own certificate authority |
@@ -62,9 +63,11 @@ the **Device key**.
 - **The popup** shows the server, the current page's result and the basic settings.
 - **The control panel** (popup → **Control panel**) has the server address and device key, the models (switched on
   the server without a restart), the LLM review range, what gets checked, and the device-only allow list.
-- **The admin dashboard** (`http://SERVER:8765/admin`, admin key) lists danger reports with the saved page (shown
-  without running its scripts), unblock requests (approve adds the site to the school's allowlist), and the allow
-  and block lists.
+- **Two staff consoles ("LocalGuard")**, each with its own key. The IT admin console (`http://SERVER:8765/admin`)
+  shows server status, unblock requests, the allow and block lists and device set-up, and only the number of
+  alerts. The counselor console (`http://SERVER:8765/counselor`) shows the alerts: the flagged text and all words on
+  the page the server judged, a screenshot of the visible tab (pixelated for child-safety alerts), the saved page,
+  the last pages in that tab, status (needs review, seen, verified concern, false alarm) and print / PDF.
 
 ## Brave notes
 

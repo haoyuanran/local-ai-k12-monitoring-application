@@ -179,6 +179,31 @@ Hardware: NVIDIA RTX 3070 8 GB (undervolted, +200 MHz memory clock), AMD Ryzen 7
   allowlist (all its subdomains), decline closes it.
 - End-to-end test (`server_smoke_test.py`): 13 of 13 checks pass, with and without the Gemma reviewer.
 
+### 8b. Alert evidence and staff roles (modelled on existing products)
+- What vendors keep with an alert (their own documentation): GoGuardian Beacon keeps screenshots from 15 minutes
+  before to 15 minutes after an alert and the "words on the page" it analysed, with flagged terms highlighted, and
+  exports an alert as PDF; Securly Aware shows the flagged item with activity before and after, keeps only a
+  blurred low-resolution copy of images flagged as nudity, and groups alerts into cases marked verified or
+  dismissed; Lightspeed Alert keeps time-stamped screenshots and a timeline, and its own staff review high-risk
+  alerts.
+- The prototype now keeps, per alert: the words on the page as the server itself judged them (most reliable, and
+  not supplied by the device), one screenshot of the visible tab taken before the block notice covers it
+  (re-encoded on the server; pixelated for child-safety alerts, following Securly), the saved HTML, and the last
+  pages in that tab. No continuous screenshots: Beacon's 30-minute window would mean recording every student's
+  screen all the time.
+- Saved pages load nothing from outside (no scripts, no images): checked in the browser, an outside image in a saved
+  page was never requested.
+- Staff roles: IT console (`/admin`: server status, unblock requests, lists, device set-up; only alert counts) and
+  counselor console (`/counselor`: alerts; status needs review / seen / verified concern / false alarm; print or
+  PDF). Separate keys; neither can use the other's part of the API. The false-alarm count gives a measure of alert
+  precision in a pilot.
+- End-to-end test: 22 of 22 checks pass (adds: page text kept on the server only, screenshot stored and re-encoded,
+  IT key cannot read alerts or screenshots, counselor key cannot change the lists, status change).
+- Observation while making demo alerts: a self-harm sentence alone gave an alert, but the same sentence in one piece
+  together with friendly forum text did not (the danger classifier scores the whole ~1,000-character piece), and a
+  threat and a drugs sentence were blocked without a danger type. This matches the weak threat recall in section 6
+  and suggests scoring danger per sentence; not measured systematically.
+
 ## 9. Capacity and cost (`cost_model.py`; stress test still to run)
 - Profiling one page at a time inside the server (1 domain + 5 pieces of text, DeBERTa-v3): 62 ms per page before
   batching, of which the text model 38 ms and the domain model 23 ms (unbatched, 32-bit). Rules (policy,

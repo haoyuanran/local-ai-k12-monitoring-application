@@ -15,7 +15,7 @@ Timings are from an RTX 3070 (undervolted, +200 MHz memory clock); state this wi
 | LLM review of flags | `review_eval.py SPLIT SCORES results [N] [MODEL] [val/test] [v1/v2]` | `results/review_eval_*` |
 | Cost per student | `cost_model.py results/cost [--stress STRESS_DIR]` | `results/cost/` |
 | Stress test of a running server | `stress_test.py SPLIT OUT_DIR --server URL` | not run yet |
-| End-to-end check of a running server | `server_smoke_test.py URL CLIENT_KEY ADMIN_KEY` | pass/fail list |
+| End-to-end check of a running server | `server_smoke_test.py URL CLIENT_KEY ADMIN_KEY COUNSELOR_KEY` | pass/fail list |
 | Figures | `make_graphs.py` | `results/graphs/*.png` |
 
 Rules followed: thresholds, ensembles and prompts are chosen on validation rows; the test rows are used to report.

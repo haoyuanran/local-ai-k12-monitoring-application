@@ -53,7 +53,8 @@ switch_lock = threading.Lock()    # one model switch at a time
 cache = {}
 pending_reports = {}              # page address -> (time, result) for pages whose report the server asked for
 loading = None                    # what the server is loading while it switches models, for /status
-config = dict(client_key=None, admin_key=None, reports=False, reviewer=None, local_only=True)
+config = dict(client_key=None, admin_key=None, counselor_key=None, reports=False, reviewer=None, local_only=True)
+stats = dict(started=time.time(), checked=0, blocked=0, danger=0, devices=set())
 
 
 # --------------------------------------------------------------------------- #
@@ -355,6 +356,10 @@ def check_text(page, models, settings, result, reasons):
         need = [p for p, f in zip(pieces, flagged) if f]
         for p, types in zip(need, danger_types([p['judged'] for p in need])):
             p['danger'] = types
+    if config['reports']:
+        # "Words on the page" for a danger report: the full text the server judged, kept on the server only
+        result['_words'] = [dict(text=c, flagged=f, blocked=p['blocked'], danger=p['danger'], score=p['score'])
+                            for c, p, f in zip(chunks, pieces, flagged)]
     for p in pieces:
         del p['judged']
     n_blocked = sum(p['blocked'] for p in pieces)
@@ -364,6 +369,11 @@ def check_text(page, models, settings, result, reasons):
                           reviewer=reviewer.label if reviewer is not None else None)
     if n_blocked >= min_blocked:
         reasons.append(f'{n_blocked} of {len(pieces)} pieces of page text are blocked')
+
+
+def public_result(result):
+    """The result as sent to devices: without the server-only page text kept for reports."""
+    return {k: v for k, v in result.items() if not k.startswith('_')}
 
 
 active_checks = [0]               # pages being checked right now (the batcher waits for company only if > 1)
@@ -392,6 +402,8 @@ def _check_page(page, models, settings):
     types = sorted({t for p in result.get('text', {}).get('pieces', []) for t in p['danger']})
     if config['reports'] and types:
         result['danger'] = dict(types=types, report_requested=True)
+    else:
+        result.pop('_words', None)
     result.update(blocked=bool(reasons), reasons=reasons)
     return result
 
@@ -415,13 +427,14 @@ class Handler(BaseHTTPRequestHandler):
             # Saved report pages are shown without running their scripts or loading anything
             self.send_header('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; img-src data:"
                              if self.path.startswith('/admin/api/') else
-                             "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'")
+                             ("default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; "
+                              "img-src 'self' data: blob:"))
         self.end_headers()
         self.wfile.write(data)
 
     def _body(self):
         length = int(self.headers.get('Content-Length', 0))
-        if length > 8_000_000:
+        if length > 14_000_000:   # a saved page (up to 5 MB, more once escaped) and a screenshot
             raise ValueError('request too large')
         return json.loads(self.rfile.read(length) or b'{}')
 
@@ -430,7 +443,17 @@ class Handler(BaseHTTPRequestHandler):
         return not key or secrets.compare_digest(self.headers.get('X-Filter-Key', ''), key)
 
     def _admin_ok(self):
-        return secrets.compare_digest(self.headers.get('X-Admin-Key', ''), config['admin_key'])
+        return self._role() == 'it'
+
+    def _role(self):
+        """Who is calling the staff API: 'it' (admin key: setup, lists, requests) or 'counselor' (counselor key: danger
+        alerts). IT staff cannot read alert contents and counselors cannot change the filter."""
+        given = self.headers.get('X-Admin-Key', '')
+        if given and secrets.compare_digest(given, config['admin_key']):
+            return 'it'
+        if given and config['counselor_key'] and secrets.compare_digest(given, config['counselor_key']):
+            return 'counselor'
+        return None
 
     def do_OPTIONS(self):
         self._send(204, {})
@@ -442,7 +465,7 @@ class Handler(BaseHTTPRequestHandler):
                                         text_model=self.models['text']['label'], loading=loading,
                                         reviewer=config['reviewer'].label if config['reviewer'] else None,
                                         reports=config['reports'], key_required=bool(config['client_key'])))
-        if path == '/admin':
+        if path in ('/admin', '/counselor'):
             with open(os.path.join(HERE, 'admin', 'index.html'), 'rb') as fh:
                 return self._send(200, fh.read(), 'text/html; charset=utf-8')
         if path.startswith('/admin/api/'):
@@ -496,11 +519,16 @@ class Handler(BaseHTTPRequestHandler):
         if hit and time.time() - hit[0] < CACHE_SECONDS:
             if hit[1].get('danger'):
                 pending_reports[page.get('url', '')] = (time.time(), hit[1])
-            return self._send(200, dict(hit[1], cached=True))
+            return self._send(200, dict(public_result(hit[1]), cached=True))
         start = time.time()
         # Checks run in parallel threads; their model passes are batched together (Batcher)
         result = check_page(page, self.models, settings)
         result['seconds'] = round(time.time() - start, 3)
+        stats['checked'] += 1
+        stats['blocked'] += bool(result.get('blocked'))
+        stats['danger'] += bool(result.get('danger'))
+        if body.get('device') and len(stats['devices']) < 100_000:
+            stats['devices'].add(str(body['device'])[:64])
         cache[key] = (time.time(), result)
         if len(cache) > 5000:   # keep memory bounded
             for k, _ in sorted(list(cache.items()), key=lambda kv: kv[1][0])[:1000]:
@@ -513,7 +541,7 @@ class Handler(BaseHTTPRequestHandler):
         print(f"{'BLOCKED' if result['blocked'] else 'allowed':<8} {result['seconds']:>6.2f}s  "
               f"{page.get('url', '')[:90]}" + (f"  ({'; '.join(result['reasons'])})" if result['reasons'] else '')
               + (f"  [danger: {', '.join(result['danger']['types'])}]" if result.get('danger') else ''))
-        self._send(200, result)
+        self._send(200, public_result(result))
 
     def post_report(self):
         if not config['reports']:
@@ -525,38 +553,64 @@ class Handler(BaseHTTPRequestHandler):
         asked = pending_reports.pop(page.get('url', ''), None)
         if not asked or time.time() - asked[0] > CACHE_SECONDS:
             return self._send(403, dict(error='the server did not ask for a report on this page'))
-        rid = reports.save_report(asked[1], page, body.get('html', ''), body.get('device', ''))
+        rid = reports.save_report(asked[1], page, body.get('html', ''), body.get('device', ''),
+                                  screenshot=body.get('screenshot', ''), recent=body.get('recent', []))
         print(f"danger report saved: {body.get('page', {}).get('url', '')[:90]}")
         self._send(200, dict(ok=True, id=rid))
 
-    # ---- admin dashboard API (needs the admin key) ----
+    # ---- staff dashboards: IT (/admin, admin key) and counselor (/counselor, counselor key) ----
     def admin_get(self, path):
-        if not self._admin_ok():
-            return self._send(401, dict(error='wrong admin key'))
+        role = self._role()
+        if role is None:
+            return self._send(401, dict(error='wrong key'))
         reports.purge()
-        if path == '/admin/api/summary':
-            return self._send(200, dict(reports=reports.list_reports(), requests=reports.list_requests(),
-                                        lists=policy.summary(), reports_on=config['reports'],
-                                        retention_days=reports.retention_days,
+        if path == '/admin/api/whoami':
+            return self._send(200, dict(role=role))
+        all_reports = reports.list_reports()
+        if path == '/admin/api/summary' and role == 'it':
+            counts = {st: sum(r['status'] == st for r in all_reports) for st in reports.STATUSES}
+            return self._send(200, dict(role=role, requests=reports.list_requests(), lists=policy.summary(),
+                                        reports_on=config['reports'], retention_days=reports.retention_days,
+                                        report_counts=counts,
                                         models={k: m['label'] for k, m in self.models.items()},
-                                        reviewer=config['reviewer'].label if config['reviewer'] else None))
-        if path.startswith('/admin/api/report/') and path.endswith('/html'):
-            html = reports.report_html(path.split('/')[4])
-            if html is None:
-                return self._send(404, dict(error='no saved page'))
-            return self._send(200, html.encode('utf-8'), 'text/html; charset=utf-8')
-        self._send(404, dict(error='unknown path'))
+                                        reviewer=config['reviewer'].label if config['reviewer'] else None,
+                                        server=dict(uptime_s=round(time.time() - stats['started']),
+                                                    checked=stats['checked'], blocked=stats['blocked'],
+                                                    danger=stats['danger'], devices=len(stats['devices']),
+                                                    client_key=bool(config['client_key']),
+                                                    network=not config['local_only'],
+                                                    https=bool(config.get('https')),
+                                                    port=self.server.server_address[1])))
+        if path == '/admin/api/alerts' and role == 'counselor':
+            return self._send(200, dict(role=role, reports=all_reports, reports_on=config['reports'],
+                                        retention_days=reports.retention_days))
+        if path.startswith('/admin/api/report/') and role == 'counselor':
+            if path.endswith('/screenshot'):
+                image = reports.report_screenshot(path.split('/')[4])
+                if image is None:
+                    return self._send(404, dict(error='no screenshot'))
+                return self._send(200, image, 'image/jpeg')
+            if path.endswith('/html'):
+                html = reports.report_html(path.split('/')[4])
+                if html is None:
+                    return self._send(404, dict(error='no saved page'))
+                return self._send(200, html.encode('utf-8'), 'text/html; charset=utf-8')
+        self._send(403 if path.startswith(('/admin/api/summary', '/admin/api/alerts', '/admin/api/report/')) else 404,
+                   dict(error='not available with this key'))
 
     def admin_post(self, path):
-        if not self._admin_ok():
-            return self._send(401, dict(error='wrong admin key'))
+        role = self._role()
+        if role is None:
+            return self._send(401, dict(error='wrong key'))
         body = self._body()
         parts = path.split('/')
+        if path.startswith('/admin/api/report/') != (role == 'counselor'):
+            return self._send(403, dict(error='not available with this key'))
         if path.startswith('/admin/api/report/'):
             rid, action = parts[4], parts[5] if len(parts) > 5 else ''
             if action == 'delete':
                 reports.delete_report(rid)
-            elif action in ('seen', 'new'):
+            elif action in reports.STATUSES:
                 reports.update_report(rid, action)
             return self._send(200, dict(ok=True))
         if path.startswith('/admin/api/request/'):
@@ -604,6 +658,7 @@ def main():
                         help="the reviewer's P(BLOCK) needed to keep a piece blocked (lower = fewer blocked texts missed)")
     parser.add_argument('--client-key', help='devices must send this key (recommended on the school network)')
     parser.add_argument('--admin-key', help='key for the /admin dashboard (default: a new random key, printed)')
+    parser.add_argument('--counselor-key', help='key for the /counselor alerts page (default: a new random key, printed)')
     parser.add_argument('--reports', action='store_true', help='store danger reports (off by default)')
     parser.add_argument('--report-days', type=int, default=7, help='delete reports and requests after this many days')
     parser.add_argument('--cert', help='HTTPS certificate file (e.g. issued by the school\'s own certificate authority)')
@@ -611,6 +666,7 @@ def main():
     args = parser.parse_args()
 
     config.update(client_key=args.client_key, admin_key=args.admin_key or secrets.token_urlsafe(12),
+                  counselor_key=args.counselor_key or secrets.token_urlsafe(12), https=bool(args.cert),
                   reports=args.reports, local_only=args.host in ('127.0.0.1', 'localhost', '::1'))
     reports.retention_days = args.report_days
     policy.load()
@@ -642,7 +698,8 @@ def main():
         scheme = 'https'
     where = [f'{scheme}://127.0.0.1:{args.port}'] if config['local_only'] else \
         [f'{scheme}://{a}:{args.port}' for a in lan_addresses()]
-    print(f"  admin dashboard: {where[0]}/admin   admin key: {config['admin_key']}")
+    print(f"  IT admin console: {where[0]}/admin   admin key: {config['admin_key']}")
+    print(f"  counselor alerts: {where[0]}/counselor   counselor key: {config['counselor_key']}")
     if not config['local_only'] and not args.client_key:
         print('  WARNING: the server is reachable from the network without a client key (--client-key)')
     print(f"  ready on {', '.join(where)}  (close this window to stop)\n")

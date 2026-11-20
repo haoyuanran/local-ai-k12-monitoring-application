@@ -3,173 +3,402 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>K-12 Filter Admin</title>
+<title>LocalGuard</title>
 <style>
-  :root { --bg:#f6f7f9; --card:#fff; --ink:#1d2330; --muted:#647086; --line:#dde1e8; --accent:#2f5bd3;
-          --danger:#c0392b; --ok:#1e8449; --warn:#b9770e; }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg:#14171c; --card:#1d2128; --ink:#e7eaf0; --muted:#98a2b3; --line:#2e343e; --accent:#7d9cf0;
-            --danger:#ef7a6d; --ok:#5fcf8c; --warn:#f0b45a; }
+  :root {
+    --bg:#f3f5f9; --panel:#ffffff; --ink:#152033; --ink2:#46536a; --muted:#7a869c; --line:#e1e6ef; --soft:#eef2f8;
+    --side:#0f1b2d; --side-ink:#c9d3e3; --side-hi:#ffffff; --side-sel:#1c2c45;
+    --accent:#2f6fed; --accent-ink:#ffffff; --accent-soft:#e6eefd;
+    --red:#c8372d; --red-soft:#fdecea; --amber:#a86400; --amber-soft:#fff3dc; --green:#1f7a4a; --green-soft:#e5f5ec;
+    --shadow:0 1px 2px rgba(16,24,40,.06), 0 1px 3px rgba(16,24,40,.08);
   }
-  * { box-sizing: border-box; }
-  body { margin:0; font:15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--ink); }
-  header { display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between;
-           padding:14px 20px; border-bottom:1px solid var(--line); background:var(--card); }
-  h1 { font-size:18px; margin:0; }
-  .muted { color:var(--muted); font-size:13px; }
-  main { max-width:1100px; margin:0 auto; padding:20px 16px 60px; }
-  nav button { margin-right:6px; }
-  button { font:inherit; border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:6px;
-           padding:5px 12px; cursor:pointer; }
-  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
-  button.active { border-color:var(--accent); color:var(--accent); font-weight:600; }
-  button.bad { color:var(--danger); }
-  input[type=text], input[type=password] { font:inherit; padding:5px 8px; border:1px solid var(--line); border-radius:6px;
-           background:var(--bg); color:var(--ink); min-width:220px; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:14px 16px; margin:12px 0; }
-  .row { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:baseline; justify-content:space-between; }
-  .tag { display:inline-block; font-size:12px; padding:1px 8px; border-radius:10px; border:1px solid currentColor; margin-right:4px; }
-  .tag.danger { color:var(--danger); } .tag.ok { color:var(--ok); } .tag.warn { color:var(--warn); }
-  .piece { font-size:13px; border-left:3px solid var(--line); padding:4px 10px; margin:6px 0; color:var(--muted); white-space:pre-wrap; word-break:break-word; }
-  iframe { width:100%; height:480px; border:1px solid var(--line); border-radius:6px; background:#fff; margin-top:8px; }
-  .url { word-break:break-all; }
-  ul.list { columns: 3 220px; padding-left:18px; font-size:13px; }
-  .empty { color:var(--muted); padding:20px 0; }
-  #login { max-width:420px; margin:60px auto; }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg:#0d131c; --panel:#151d29; --ink:#e6ebf3; --ink2:#b4bfd0; --muted:#8592a8; --line:#253246; --soft:#1b2534;
+      --side:#0a0f17; --side-ink:#9fadc4; --side-hi:#ffffff; --side-sel:#18233a;
+      --accent:#6b9bff; --accent-ink:#0b1220; --accent-soft:#1a2a4a;
+      --red:#ff8a7e; --red-soft:#3a1d1b; --amber:#f2b85a; --amber-soft:#3a2c14; --green:#6fd29b; --green-soft:#16301f;
+      --shadow:none;
+    }
+  }
+  * { box-sizing:border-box; }
+  html, body { height:100%; }
+  body { margin:0; font:14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--ink); }
+  button, input { font:inherit; color:inherit; }
+  a { color:var(--accent); }
+  .app { display:grid; grid-template-columns:232px 1fr; min-height:100%; }
+  aside { background:var(--side); color:var(--side-ink); padding:18px 12px; display:flex; flex-direction:column; gap:4px; }
+  .brand { display:flex; align-items:center; gap:10px; padding:4px 10px 18px; color:var(--side-hi); }
+  .brand svg { flex:none; }
+  .brand b { font-size:16px; letter-spacing:.2px; display:block; }
+  .brand small { font-size:11px; color:var(--side-ink); }
+  .navbtn { display:flex; align-items:center; gap:10px; width:100%; text-align:left; background:none; border:0; color:var(--side-ink);
+            padding:9px 10px; border-radius:8px; cursor:pointer; }
+  .navbtn:hover { background:var(--side-sel); color:var(--side-hi); }
+  .navbtn.sel { background:var(--side-sel); color:var(--side-hi); font-weight:600; }
+  .navbtn .badge { margin-left:auto; background:#e5484d; color:#fff; border-radius:10px; font-size:11px; padding:0 7px; font-weight:600; }
+  .side-foot { margin-top:auto; font-size:12px; padding:10px; border-top:1px solid #ffffff14; }
+  .side-foot button { background:none; border:1px solid #ffffff2a; color:var(--side-ink); border-radius:6px; padding:4px 10px; cursor:pointer; margin-top:8px; }
+  main { padding:26px 32px 60px; max-width:1180px; width:100%; }
+  .pagehead { display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end; justify-content:space-between; margin-bottom:18px; }
+  h1 { font-size:22px; margin:0; letter-spacing:-.2px; }
+  h2 { font-size:15px; margin:0 0 10px; }
+  .sub { color:var(--muted); margin-top:2px; }
+  .tiles { display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:12px; margin-bottom:16px; }
+  .tile { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:14px 16px; box-shadow:var(--shadow); }
+  .tile .k { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.5px; }
+  .tile .v { font-size:26px; font-weight:650; margin-top:2px; font-variant-numeric:tabular-nums; }
+  .tile .v.red { color:var(--red); }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin-bottom:14px; box-shadow:var(--shadow); }
+  .grid2 { display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:14px; }
+  .kv { display:grid; grid-template-columns:150px 1fr; gap:6px 12px; }
+  .kv > div:nth-child(odd) { color:var(--muted); }
+  .pill { display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:600; padding:2px 9px; border-radius:20px; white-space:nowrap; }
+  .pill.red { background:var(--red-soft); color:var(--red); } .pill.amber { background:var(--amber-soft); color:var(--amber); }
+  .pill.green { background:var(--green-soft); color:var(--green); } .pill.grey { background:var(--soft); color:var(--ink2); }
+  .pill.blue { background:var(--accent-soft); color:var(--accent); }
+  .btn { border:1px solid var(--line); background:var(--panel); border-radius:7px; padding:6px 12px; cursor:pointer; }
+  .btn:hover { border-color:var(--muted); }
+  .btn.primary { background:var(--accent); color:var(--accent-ink); border-color:var(--accent); font-weight:600; }
+  .btn.danger { color:var(--red); }
+  .btn:disabled { opacity:.5; cursor:default; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+  .chip { border:1px solid var(--line); background:var(--panel); border-radius:20px; padding:4px 12px; cursor:pointer; color:var(--ink2); }
+  .chip.sel { background:var(--accent-soft); border-color:var(--accent); color:var(--accent); font-weight:600; }
+  input[type=text], input[type=password] { padding:7px 10px; border:1px solid var(--line); border-radius:7px; background:var(--panel); min-width:240px; }
+  input:focus, button:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
+  .alert { background:var(--panel); border:1px solid var(--line); border-left:4px solid var(--red); border-radius:10px; padding:16px 18px;
+           margin-bottom:12px; box-shadow:var(--shadow); }
+  .alert.done { border-left-color:var(--line); }
+  .alert-head { display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; justify-content:space-between; }
+  .alert-title { font-weight:650; font-size:15px; margin:8px 0 0; }
+  .url { color:var(--muted); font-size:12.5px; word-break:break-all; }
+  .label { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.5px; margin:14px 0 6px; }
+  .piece { font-size:13.5px; background:var(--soft); border-left:3px solid var(--line); border-radius:0 6px 6px 0; padding:8px 12px; margin:6px 0;
+           white-space:pre-wrap; word-break:break-word; color:var(--ink2); }
+  .piece.flag { border-left-color:var(--red); color:var(--ink); }
+  .piece .score { float:right; font-size:11.5px; color:var(--muted); margin-left:10px; }
+  details { margin:8px 0; } summary { cursor:pointer; color:var(--accent); font-weight:500; }
+  .shot img { max-width:100%; border:1px solid var(--line); border-radius:8px; margin-top:10px; display:block; }
+  iframe { width:100%; height:480px; border:1px solid var(--line); border-radius:8px; background:#fff; margin-top:10px; }
+  ol.recent { padding-left:20px; margin:6px 0; } ol.recent li { margin:4px 0; word-break:break-all; }
+  .actions { display:flex; flex-wrap:wrap; gap:6px; margin-top:14px; padding-top:12px; border-top:1px solid var(--line); }
+  .actions .spacer { flex:1; }
+  .row { display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; justify-content:space-between; padding:12px 0; border-top:1px solid var(--line); }
+  .row:first-child { border-top:0; }
+  .hosts { columns:3 200px; padding-left:18px; margin:6px 0; }
+  .hosts li { margin:2px 0; }
+  .x { border:0; background:none; color:var(--red); cursor:pointer; padding:0 4px; }
+  .empty { text-align:center; color:var(--muted); padding:40px 10px; }
+  .empty b { display:block; color:var(--ink); font-size:15px; margin-bottom:4px; }
+  .steps { padding-left:20px; } .steps li { margin:8px 0; }
+  code { background:var(--soft); padding:1px 6px; border-radius:5px; font-size:12.5px; }
+  .login { min-height:100%; display:grid; place-items:center; padding:20px; }
+  .login .panel { width:100%; max-width:400px; padding:28px; }
+  .login .brand { color:var(--ink); padding:0 0 16px; }
+  .login .brand small { color:var(--muted); }
+  .err { color:var(--red); min-height:20px; margin-top:8px; }
+  .foot { color:var(--muted); font-size:12px; margin-top:26px; }
+  @media (max-width: 760px) {
+    .app { grid-template-columns:1fr; }
+    aside { flex-direction:row; flex-wrap:wrap; padding:10px; }
+    .brand { padding:4px 8px; width:100%; }
+    .navbtn { width:auto; }
+    .side-foot { display:none; }
+    main { padding:18px 16px 50px; }
+    .kv { grid-template-columns:1fr; }
+    input[type=text], input[type=password] { min-width:0; width:100%; }
+  }
+  @media print {
+    aside, .actions, .tiles, .noprint, .foot, .pagehead button { display:none !important; }
+    .app { display:block; } main { padding:0; }
+    body.printing #content > :not(.printing):not(.pagehead) { display:none !important; }
+    body { background:#fff; color:#000; } .alert { border:none; box-shadow:none; }
+  }
 </style>
 </head>
 <body>
-<header>
-  <div><h1>K-12 Filter Admin</h1><div class="muted" id="serverInfo">School server dashboard</div></div>
-  <nav id="tabs" hidden>
-    <button data-tab="reports" class="active">Danger reports</button>
-    <button data-tab="requests">Unblock requests</button>
-    <button data-tab="lists">Allow and block lists</button>
-    <button id="logout">Lock</button>
-  </nav>
-</header>
-<main>
-  <div id="login" class="card">
-    <p><strong>Admin key</strong></p>
-    <p class="muted">The key is printed in the server window when it starts. It is kept only for this browser tab.</p>
-    <form id="loginForm"><input type="password" id="key" autocomplete="off"> <button class="primary">Open</button></form>
-    <p class="muted" id="loginError"></p>
-  </div>
-  <section id="reports" hidden></section>
-  <section id="requests" hidden></section>
-  <section id="lists" hidden></section>
-</main>
+<div id="root"></div>
 <script>
+// One dashboard, two roles: /admin is the IT console (set-up, lists, unblock requests; no alert contents) and
+// /counselor is the counselor console (danger alerts). Each needs its own key, printed by the server at start-up.
+const ROLE = location.pathname.startsWith('/counselor') ? 'counselor' : 'it';
+const KEY_NAME = 'lg_key_' + ROLE;
 const LABELS = { self_harm: 'Self-harm or suicide', threat: 'Threat or violent intent',
                  drugs_weapons: 'Drugs or weapons', child_safety: 'Sexual content involving minors' };
+const STATUS = { new: ['Needs review', 'red'], seen: ['Seen', 'blue'], verified: ['Verified concern', 'amber'],
+                 dismissed: ['False alarm', 'grey'] };
+// Saved pages are shown with this policy added: no scripts, and nothing loaded from anywhere (not even the school
+// server), so opening an alert never contacts the original site. The dashboard's own policy also applies.
+const SAVED_PAGE_POLICY = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:">`;
+const ICON = {
+  shield: '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.5 4 5.5v6.2c0 4.6 3.3 8.6 8 9.8 4.7-1.2 8-5.2 8-9.8V5.5l-8-3z" fill="#2f6fed"/><path d="m8.5 12 2.4 2.4 4.6-4.8" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  home: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11 12 4l9 7v9H3z"/></svg>',
+  inbox: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 13h5l1.5 3h5L16 13h5M5 5h14l2 8v6H3v-6z"/></svg>',
+  list: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>',
+  laptop: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></svg>',
+  bell: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4zM10 21h4"/></svg>',
+  help: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01"/></svg>',
+};
+const PAGES = ROLE === 'it'
+  ? [['overview', 'Overview', 'home'], ['requests', 'Unblock requests', 'inbox'], ['lists', 'Allow & block lists', 'list'], ['devices', 'Device setup', 'laptop']]
+  : [['alerts', 'Alerts', 'bell'], ['guide', 'How alerts work', 'help']];
+
 let key = '';
-try { key = sessionStorage.getItem('adminKey') || ''; } catch (e) {}
-let data = null, tab = 'reports';
+try { key = sessionStorage.getItem(KEY_NAME) || ''; } catch (e) {}
+let data = null, page = PAGES[0][0], alertFilter = 'open', requestFilter = 'open';
+const root = document.getElementById('root');
 
 function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 async function api(path, body) {
   const res = await fetch('/admin/api/' + path, { method: body ? 'POST' : 'GET',
     headers: { 'X-Admin-Key': key, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
-  if (res.status === 401) { lock('Wrong admin key.'); throw new Error('unauthorized'); }
+  if (res.status === 401) { showLogin('That key was not accepted.'); throw new Error('unauthorized'); }
   if (!res.ok) throw new Error((await res.json()).error || res.statusText);
+  if (path.endsWith('/screenshot')) return res.blob();
   return path.endsWith('/html') ? res.text() : res.json();
 }
-function lock(msg) {
-  key = ''; try { sessionStorage.removeItem('adminKey'); } catch (e) {}
-  document.getElementById('login').hidden = false; document.getElementById('tabs').hidden = true;
-  for (const s of ['reports', 'requests', 'lists']) document.getElementById(s).hidden = true;
-  document.getElementById('loginError').textContent = msg || '';
+function since(seconds) {
+  const h = Math.floor(seconds / 3600), m = Math.floor(seconds % 3600 / 60);
+  return h ? `${h} h ${m} min` : `${m} min`;
 }
-async function refresh() {
-  data = await api('summary');
-  document.getElementById('login').hidden = true; document.getElementById('tabs').hidden = false;
-  document.getElementById('serverInfo').textContent =
-    `Domain: ${data.models.domain} | Text: ${data.models.text} | Reviewer: ${data.reviewer || 'off'} | ` +
-    `Reports: ${data.reports_on ? 'on, kept ' + data.retention_days + ' days' : 'off'}`;
-  render();
-}
-function show(name) {
-  tab = name;
-  for (const b of document.querySelectorAll('#tabs button[data-tab]')) b.classList.toggle('active', b.dataset.tab === name);
-  for (const s of ['reports', 'requests', 'lists']) document.getElementById(s).hidden = s !== name;
-}
-function render() {
-  // Danger reports
-  const rep = document.getElementById('reports');
-  rep.innerHTML = (data.reports_on ? '' : '<div class="card muted">Reports are off on this server (start it with --reports to store them).</div>') +
-    (data.reports.length ? '' : '<div class="empty">No danger reports.</div>') +
-    data.reports.map(r => `<div class="card" data-id="${esc(r.id)}">
-      <div class="row"><div>${r.types.map(t => `<span class="tag danger">${esc(LABELS[t] || t)}</span>`).join('')}
-        <span class="tag ${r.status === 'new' ? 'warn' : 'ok'}">${esc(r.status)}</span></div>
-        <div class="muted">${esc(r.time)}${r.device ? ' | device ' + esc(r.device) : ''}</div></div>
-      <p><strong>${esc(r.title || '(no title)')}</strong><br><span class="url muted">${esc(r.url)}</span></p>
-      ${r.pieces.map(p => `<div class="piece">${esc(p.text)}</div>`).join('')}
-      <div><button data-act="page" ${r.has_html ? '' : 'disabled'}>${r.has_html ? 'Show saved page' : 'No saved page'}</button>
-        <button data-act="${r.status === 'new' ? 'seen' : 'new'}">Mark ${r.status === 'new' ? 'seen' : 'new'}</button>
-        <button data-act="delete" class="bad">Delete</button></div>
-      <div class="frame"></div></div>`).join('');
-  // Unblock requests
-  const req = document.getElementById('requests');
-  req.innerHTML = (data.requests.length ? '' : '<div class="empty">No unblock requests.</div>') +
-    data.requests.map(r => `<div class="card" data-id="${esc(r.id)}">
-      <div class="row"><div><strong>${esc(r.host)}</strong>
-        <span class="tag ${r.status === 'open' ? 'warn' : r.status === 'approved' ? 'ok' : 'danger'}">${esc(r.status)}</span></div>
-        <div class="muted">${esc(r.time)}${r.device ? ' | device ' + esc(r.device) : ''}</div></div>
-      <p class="url muted">${esc(r.url)}</p>
-      ${r.reason ? `<p>Reason given: ${esc(r.reason)}</p>` : ''}
-      ${r.blocked_because.length ? `<p class="muted">Blocked because: ${r.blocked_because.map(esc).join('; ')}</p>` : ''}
-      ${r.status === 'open' ? `<button data-act="approve" class="primary">Approve (allow ${esc(r.host)})</button>
-        <button data-act="decline">Decline</button>` : ''}</div>`).join('');
-  // Lists
-  const lists = document.getElementById('lists');
-  const block = (name, title, note) => `<div class="card"><p><strong>${title}</strong> <span class="muted">${note}</span></p>
-      <form data-list="${name}"><input type="text" placeholder="example.org" required> <button class="primary">Add</button></form>
-      ${data.lists[name].length ? `<ul class="list">${data.lists[name].map(h =>
-        `<li>${esc(h)} <button data-remove="${esc(h)}" data-list="${name}" class="bad" style="padding:0 6px">x</button></li>`).join('')}</ul>`
-        : '<p class="muted">Empty.</p>'}</div>`;
-  lists.innerHTML = block('block', 'Blocklist', 'always blocked, with all subdomains') +
-    block('allow', 'Allowlist', 'added by admins; skips the domain check (page text is still checked)') +
-    `<div class="card"><p><strong>Preloaded educational allowlist</strong> <span class="muted">${data.lists.preloaded.length} sites, from policy/allowlist_preloaded.txt</span></p>
-      <ul class="list">${data.lists.preloaded.map(h => `<li>${esc(h)}</li>`).join('')}</ul></div>`;
-  show(tab);
+function fmtTime(t) { return esc(String(t).replace('T', ' ').slice(0, 16)); }
+
+// ---------- sign-in ----------
+function showLogin(msg) {
+  key = ''; try { sessionStorage.removeItem(KEY_NAME); } catch (e) {}
+  const who = ROLE === 'it'
+    ? ['IT admin console', 'admin key', 'Set up the filter, manage allow and block lists, and answer unblock requests.']
+    : ['Counselor console', 'counselor key', 'Review safety alerts from student devices.'];
+  root.innerHTML = `<div class="login"><div class="panel">
+    <div class="brand">${ICON.shield}<div><b>LocalGuard</b><small>${who[0]}</small></div></div>
+    <p class="sub" style="margin-top:0">${who[2]}</p>
+    <form id="loginForm"><label class="label" for="key" style="display:block">Enter your ${who[1]}</label>
+      <input type="password" id="key" autocomplete="off" style="width:100%">
+      <button class="btn primary" style="width:100%;margin-top:12px">Sign in</button></form>
+    <div class="err">${esc(msg || '')}</div>
+    <p class="sub" style="font-size:12px">The key is shown in the server window when it starts. It is kept only in this browser tab.
+      ${ROLE === 'it' ? 'Counselors sign in at <a href="/counselor">/counselor</a>.' : 'IT staff sign in at <a href="/admin">/admin</a>.'}</p>
+  </div></div>`;
+  document.getElementById('key').focus();
+  document.getElementById('loginForm').addEventListener('submit', async e => {
+    e.preventDefault(); key = document.getElementById('key').value.trim();
+    try {
+      const me = await api('whoami');
+      if (me.role !== ROLE) {
+        return showLogin(ROLE === 'it' ? 'That is a counselor key: sign in at /counselor.' : 'That is an IT admin key: sign in at /admin.');
+      }
+      try { sessionStorage.setItem(KEY_NAME, key); } catch (err) {}
+      await refresh();
+    } catch (err) { if (err.message !== 'unauthorized') showLogin(err.message); }
+  });
 }
 
-document.getElementById('loginForm').addEventListener('submit', async e => {
-  e.preventDefault(); key = document.getElementById('key').value.trim();
-  try { sessionStorage.setItem('adminKey', key); } catch (err) {}
-  try { await refresh(); } catch (err) { if (err.message !== 'unauthorized') lock(err.message); }
-});
-document.getElementById('logout').addEventListener('click', () => lock());
-document.getElementById('tabs').addEventListener('click', e => { if (e.target.dataset.tab) show(e.target.dataset.tab); });
-document.querySelector('main').addEventListener('click', async e => {
-  const act = e.target.dataset.act, card = e.target.closest('.card');
+// ---------- layout ----------
+async function refresh() {
+  data = await api(ROLE === 'it' ? 'summary' : 'alerts');
+  renderShell();
+}
+function renderShell() {
+  const openAlerts = ROLE === 'counselor' ? data.reports.filter(r => r.status === 'new').length : 0;
+  const openReq = ROLE === 'it' ? data.requests.filter(r => r.status === 'open').length : 0;
+  const badge = id => (id === 'alerts' && openAlerts) ? `<span class="badge">${openAlerts}</span>`
+                    : (id === 'requests' && openReq) ? `<span class="badge">${openReq}</span>` : '';
+  root.innerHTML = `<div class="app">
+    <aside><div class="brand">${ICON.shield}<div><b>LocalGuard</b><small>${ROLE === 'it' ? 'IT admin console' : 'Counselor console'}</small></div></div>
+      ${PAGES.map(([id, name, icon]) => `<button class="navbtn" data-page="${id}">${ICON[icon]}${name}${badge(id)}</button>`).join('')}
+      <div class="side-foot">Runs on your school network.<br>No data leaves the building.<br><button id="signout">Sign out</button></div>
+    </aside>
+    <main><div id="content"></div><div class="foot">LocalGuard: research prototype of a network-local K-12 web filter.</div></main></div>`;
+  document.getElementById('signout').onclick = () => showLogin();
+  renderPage();
+}
+function renderPage() {
+  document.getElementById('content').innerHTML = ({ overview, requests, lists, devices, alerts, guide })[page]();
+  for (const b of document.querySelectorAll('.navbtn')) b.classList.toggle('sel', b.dataset.page === page);
+}
+
+// ---------- IT pages ----------
+function overview() {
+  const s = data.server, rc = data.report_counts;
+  const open = data.requests.filter(r => r.status === 'open').length;
+  const yes = (ok, a, b) => `<span class="pill ${ok ? 'green' : 'amber'}">${ok ? a : b}</span>`;
+  return `<div class="pagehead"><div><h1>Overview</h1><div class="sub">Filter server, running for ${since(s.uptime_s)}</div></div>
+      <button class="btn" data-act="reload">Refresh</button></div>
+    <div class="tiles">
+      <div class="tile"><div class="k">Pages checked</div><div class="v">${s.checked.toLocaleString()}</div></div>
+      <div class="tile"><div class="k">Pages blocked</div><div class="v">${s.blocked.toLocaleString()}</div></div>
+      <div class="tile"><div class="k">Devices seen</div><div class="v">${s.devices.toLocaleString()}</div></div>
+      <div class="tile"><div class="k">Open requests</div><div class="v ${open ? 'red' : ''}">${open}</div></div>
+    </div>
+    <div class="grid2">
+      <div class="panel"><h2>Filter engine</h2><div class="kv">
+        <div>Domain model</div><div>${esc(data.models.domain)}</div>
+        <div>Text model</div><div>${esc(data.models.text)}</div>
+        <div>LLM second opinion</div><div>${data.reviewer ? esc(data.reviewer) : '<span class="pill grey">Off</span>'}</div>
+        <div>Allowlist</div><div>${data.lists.preloaded.length} preloaded educational sites, ${data.lists.allow.length} added</div>
+        <div>Blocklist</div><div>${data.lists.block.length} sites</div></div></div>
+      <div class="panel"><h2>Security</h2><div class="kv">
+        <div>Device key</div><div>${yes(s.client_key, 'Required', 'Not required')}</div>
+        <div>Reachable from</div><div>${s.network ? 'School network' : 'This computer only'}</div>
+        <div>Encryption</div><div>${yes(s.https, 'HTTPS', 'HTTP (no certificate)')}</div>
+        <div>Outside connections</div><div><span class="pill green">None</span></div></div></div>
+      <div class="panel"><h2>Safety alerts</h2><div class="kv">
+        <div>Alerts</div><div>${data.reports_on ? `<span class="pill green">On</span> kept ${data.retention_days} days` : '<span class="pill grey">Off</span> start the server with --reports'}</div>
+        <div>Needs review</div><div>${rc.new}</div>
+        <div>Verified / false alarm</div><div>${rc.verified} / ${rc.dismissed}</div></div>
+        <p class="sub" style="margin-bottom:0">Alert contents are visible to counselors only (<a href="/counselor">counselor console</a>).</p></div>
+    </div>`;
+}
+function requests() {
+  const list = data.requests.filter(r => requestFilter === 'all' || r.status === 'open');
+  return `<div class="pagehead"><div><h1>Unblock requests</h1><div class="sub">Students ask from the block notice. Approving allows the whole site.</div></div>
+      <div class="chips">${[['open', 'Open'], ['all', 'All']].map(([v, n]) => `<button class="chip ${requestFilter === v ? 'sel' : ''}" data-reqfilter="${v}">${n}</button>`).join('')}</div></div>
+    <div class="panel">${list.length ? list.map(r => `<div class="row" data-id="${esc(r.id)}">
+        <div style="min-width:240px;flex:1"><b>${esc(r.host)}</b> <span class="pill ${r.status === 'open' ? 'amber' : r.status === 'approved' ? 'green' : 'grey'}">${esc(r.status)}</span>
+          <div class="url">${esc(r.url)}</div>
+          ${r.reason ? `<div style="margin-top:4px">“${esc(r.reason)}”</div>` : ''}
+          ${r.blocked_because.length ? `<div class="sub" style="font-size:12.5px">Blocked because: ${r.blocked_because.map(esc).join('; ')}</div>` : ''}
+          <div class="sub" style="font-size:12px">${fmtTime(r.time)}${r.device ? ' · device ' + esc(r.device) : ''}</div></div>
+        ${r.status === 'open' ? `<div class="chips"><button class="btn primary" data-act="approve">Approve</button><button class="btn" data-act="decline">Decline</button></div>` : ''}
+      </div>`).join('') : '<div class="empty"><b>No open requests</b>Requests from students appear here.</div>'}</div>`;
+}
+function lists() {
+  const box = (name, title, note) => `<div class="panel"><h2>${title}</h2><p class="sub" style="margin-top:-6px">${note}</p>
+      <form data-list="${name}" class="chips" style="margin-bottom:10px"><input type="text" placeholder="example.org" aria-label="Site to add" required><button class="btn primary">Add</button></form>
+      ${data.lists[name].length ? `<ul class="hosts">${data.lists[name].map(h => `<li>${esc(h)}<button class="x" title="Remove ${esc(h)}" data-remove="${esc(h)}" data-list="${name}">✕</button></li>`).join('')}</ul>`
+        : '<p class="sub">Empty.</p>'}</div>`;
+  return `<div class="pagehead"><div><h1>Allow &amp; block lists</h1><div class="sub">These rules come before the AI models. Each entry covers all its subdomains.</div></div></div>
+    <div class="grid2">${box('block', 'Blocklist', 'Always blocked.')}${box('allow', 'Allowlist', 'Skips the address check; page text is still checked.')}</div>
+    <div class="panel"><details><summary>Preloaded educational and crisis-help sites (${data.lists.preloaded.length})</summary>
+      <ul class="hosts">${data.lists.preloaded.map(h => `<li>${esc(h)}</li>`).join('')}</ul></details></div>`;
+}
+function devices() {
+  return `<div class="pagehead"><div><h1>Device setup</h1><div class="sub">Connect student Chromebooks and laptops to this server.</div></div></div>
+    <div class="panel"><h2>Install the browser extension</h2><ol class="steps">
+      <li>Load the <code>browser_extension</code> folder on each device, or push it with your device-management policy.</li>
+      <li>In the extension's options, set the server address to <code>${esc(location.origin)}</code>.</li>
+      <li>${data.server.client_key ? 'Enter the device key the server was started with (<code>--client-key</code>).'
+            : '<span class="pill amber">No device key</span> Start the server with <code>--client-key</code> so only school devices can use it.'}</li>
+      <li>Open any website: the extension badge shows <b>OK</b> or <b>BLK</b>.</li></ol></div>
+    <div class="panel"><h2>Server options</h2><div class="kv">
+      <div><code>--host 0.0.0.0</code></div><div>Serve the whole school network (now: ${data.server.network ? 'on' : 'this computer only'}).</div>
+      <div><code>--reports</code></div><div>Turn on safety alerts for counselors.</div>
+      <div><code>--report-days 7</code></div><div>How long alerts and requests are kept.</div>
+      <div><code>--cert, --keyfile</code></div><div>HTTPS with the school's own certificate.</div>
+      <div><code>--reviewer</code></div><div>Optional local LLM second opinion (about 3 GB of GPU memory).</div></div></div>`;
+}
+
+// ---------- counselor pages ----------
+function alerts() {
+  const all = data.reports, count = st => all.filter(r => r.status === st).length;
+  const shown = all.filter(r => alertFilter === 'all' || (alertFilter === 'open' ? ['new', 'seen'].includes(r.status) : r.status === alertFilter));
+  return `<div class="pagehead"><div><h1>Alerts</h1><div class="sub">${data.reports_on
+        ? `Pages that suggest a student may be in danger. Kept ${data.retention_days} days, then deleted automatically.`
+        : 'Alerts are turned off on this server. Ask IT to start it with --reports.'}</div></div>
+      <button class="btn" data-act="reload">Refresh</button></div>
+    <div class="tiles">
+      <div class="tile"><div class="k">Needs review</div><div class="v ${count('new') ? 'red' : ''}">${count('new')}</div></div>
+      <div class="tile"><div class="k">Seen</div><div class="v">${count('seen')}</div></div>
+      <div class="tile"><div class="k">Verified concerns</div><div class="v">${count('verified')}</div></div>
+      <div class="tile"><div class="k">False alarms</div><div class="v">${count('dismissed')}</div></div>
+    </div>
+    <div class="chips noprint" style="margin-bottom:12px">${[['open', 'To do'], ['verified', 'Verified'], ['dismissed', 'False alarms'], ['all', 'All']]
+      .map(([v, n]) => `<button class="chip ${alertFilter === v ? 'sel' : ''}" data-filter="${v}">${n}</button>`).join('')}</div>
+    ${shown.length ? shown.map(alertCard).join('') : '<div class="panel empty"><b>Nothing here</b>New alerts appear at the top of this list.</div>'}`;
+}
+function alertCard(r) {
+  const status = STATUS[r.status] || [r.status, 'grey'];
+  const words = r.words || [];
+  const flagged = words.length ? words.filter(w => w.danger && w.danger.length)
+                               : r.pieces.map(p => ({ text: p.text, score: p.score, danger: p.danger }));
+  const piece = w => `<div class="piece ${w.danger && w.danger.length ? 'flag' : ''}">${w.score != null
+    ? `<span class="score">${w.danger && w.danger.length ? w.danger.map(t => esc(LABELS[t] || t)).join(', ') + ' · ' : ''}P(block) ${Number(w.score).toFixed(2)}</span>` : ''}${esc(w.text)}</div>`;
+  return `<div class="alert ${['verified', 'new'].includes(r.status) ? '' : 'done'}" data-id="${esc(r.id)}">
+    <div class="alert-head"><div class="chips">${r.types.map(t => `<span class="pill red">${esc(LABELS[t] || t)}</span>`).join('')}
+        <span class="pill ${status[1]}">${status[0]}</span></div>
+      <div class="sub" style="font-size:12.5px">${fmtTime(r.time)}${r.device ? ' · device ' + esc(r.device) : ''}</div></div>
+    <div class="alert-title">${esc(r.title || '(no title)')}</div><div class="url">${esc(r.url)}</div>
+    <div class="label">Flagged text</div>${flagged.map(piece).join('')}
+    ${words.length > flagged.length ? `<details><summary>All words on the page (${words.length} pieces checked)</summary>${words.map(piece).join('')}</details>` : ''}
+    ${r.recent && r.recent.length ? `<details><summary>Earlier pages in the same tab (${r.recent.length})</summary>
+      <ol class="recent">${r.recent.map(x => `<li><span class="sub">${fmtTime(x.time)}</span> ${esc(x.title || '')}<div class="url">${esc(x.url)}</div></li>`).join('')}</ol></details>` : ''}
+    <div class="shot"></div><div class="frame"></div>
+    <div class="actions">
+      <button class="btn" data-act="shot" ${r.screenshot ? '' : 'disabled'}>${r.screenshot === 'pixelated' ? 'Screenshot (pixelated)' : r.screenshot ? 'Screenshot' : 'No screenshot'}</button>
+      <button class="btn" data-act="page" ${r.has_html ? '' : 'disabled'}>${r.has_html ? 'Saved page' : 'No saved page'}</button>
+      <button class="btn" data-act="print">Print / PDF</button><span class="spacer"></span>
+      ${r.status === 'new' ? '<button class="btn" data-act="seen">Mark seen</button>' : ''}
+      ${r.status !== 'verified' ? '<button class="btn primary" data-act="verified">Verified concern</button>' : ''}
+      ${r.status !== 'dismissed' ? '<button class="btn" data-act="dismissed">False alarm</button>' : ''}
+      ${r.status !== 'new' ? '<button class="btn" data-act="new">Reopen</button>' : ''}
+      <button class="btn danger" data-act="delete">Delete</button></div></div>`;
+}
+function guide() {
+  return `<div class="pagehead"><div><h1>How alerts work</h1><div class="sub">What LocalGuard shows you, and what it does not.</div></div></div>
+    <div class="panel"><h2>When an alert is made</h2><p>Every page a student opens on a school device is checked on this server. When the page text is blocked
+      and a small classifier sees signs of <b>self-harm</b>, <b>threats</b>, <b>drugs or weapons</b> or <b>sexual content involving minors</b>, an alert is made.</p>
+      <p class="sub">The classifier is set to miss as little as possible, so some alerts are false alarms. Marking them shows how often that happens.</p></div>
+    <div class="panel"><h2>What an alert contains</h2><ul class="steps">
+      <li><b>Flagged text</b>: the exact text the server judged, with the flagged pieces marked. This is the most reliable evidence.</li>
+      <li><b>Screenshot</b> of what was on the screen. For child-safety alerts only a pixelated copy is kept.</li>
+      <li><b>Saved page</b>, shown without running its scripts or loading anything from the internet.</li>
+      <li><b>Earlier pages</b> in the same browser tab, for context.</li></ul></div>
+    <div class="panel"><h2>Privacy</h2><p style="margin-bottom:0">Alerts are stored only on this school server and deleted after ${data.retention_days} days.
+      IT staff can see how many alerts there are, but not what they contain.</p></div>`;
+}
+
+// ---------- events ----------
+async function showShot(card, id) {
+  const blob = await api(`report/${id}/screenshot`);
+  const img = document.createElement('img');
+  img.alt = 'Screenshot of the visible part of the page when the alert was made';
+  await new Promise(done => { img.onload = img.onerror = done; img.src = URL.createObjectURL(blob); });
+  card.querySelector('.shot').replaceChildren(img);
+}
+root.addEventListener('click', async e => {
+  const t = e.target.closest('button'); if (!t || t.type === 'submit' && t.closest('form')) return;
   try {
-    if (e.target.dataset.remove) {
-      await api('list', { list: e.target.dataset.list, action: 'remove', host: e.target.dataset.remove }); return refresh();
-    }
-    if (!act || !card) return;
+    if (t.dataset.page) { page = t.dataset.page; return renderPage(); }
+    if (t.dataset.filter) { alertFilter = t.dataset.filter; return renderPage(); }
+    if (t.dataset.reqfilter) { requestFilter = t.dataset.reqfilter; return renderPage(); }
+    if (t.dataset.remove) { await api('list', { list: t.dataset.list, action: 'remove', host: t.dataset.remove }); return refresh(); }
+    const act = t.dataset.act; if (!act) return;
+    if (act === 'reload') return refresh();
+    const card = t.closest('[data-id]'); if (!card) return;
     const id = card.dataset.id;
     if (act === 'page') {
       const html = await api(`report/${id}/html`);
       const frame = document.createElement('iframe');
       frame.setAttribute('sandbox', '');          // no scripts, forms or navigation from the saved page
-      frame.srcdoc = html;
+      frame.title = 'Saved page';
+      frame.srcdoc = SAVED_PAGE_POLICY + html;
       card.querySelector('.frame').replaceChildren(frame);
-      e.target.disabled = true; return;
+      t.disabled = true; return;
     }
-    if (act === 'delete' && !confirm('Delete this report and its saved page? This cannot be undone.')) return;
-    if (['seen', 'new', 'delete'].includes(act)) await api(`report/${id}/${act}`, {});
+    if (act === 'shot') { await showShot(card, id); t.disabled = true; return; }
+    if (act === 'print') {
+      const r = data.reports.find(x => x.id === id);
+      if (r && r.screenshot && !card.querySelector('.shot img')) await showShot(card, id);
+      for (const d of card.querySelectorAll('details')) d.open = true;
+      card.classList.add('printing'); document.body.classList.add('printing');
+      window.print();
+      card.classList.remove('printing'); document.body.classList.remove('printing');
+      return;
+    }
+    if (act === 'delete' && !confirm('Delete this alert and everything saved with it? This cannot be undone.')) return;
+    if (['seen', 'new', 'verified', 'dismissed', 'delete'].includes(act)) await api(`report/${id}/${act}`, {});
     if (['approve', 'decline'].includes(act)) await api(`request/${id}/${act}`, {});
     await refresh();
   } catch (err) { if (err.message !== 'unauthorized') alert(err.message); }
 });
-document.querySelector('main').addEventListener('submit', async e => {
+root.addEventListener('submit', async e => {
   const list = e.target.dataset.list; if (!list) return;
   e.preventDefault();
   try { await api('list', { list, action: 'add', host: e.target.querySelector('input').value.trim() }); await refresh(); }
   catch (err) { if (err.message !== 'unauthorized') alert(err.message); }
 });
-if (key) refresh().catch(() => lock()); else lock();
+if (key) refresh().catch(() => showLogin()); else showLogin();
 </script>
 </body>
 </html>

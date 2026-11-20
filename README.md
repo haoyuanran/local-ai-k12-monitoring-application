@@ -25,8 +25,9 @@ python filter_server.py                                    # this PC only
 python filter_server.py --host 0.0.0.0 --client-key KEY    # the school network
 ```
 
-Then load `browser_extension/` in Brave (`brave://extensions` → Developer mode → Load unpacked). The admin
-dashboard is at `http://SERVER:8765/admin` (the admin key is printed when the server starts).
+Then load `browser_extension/` in Brave (`brave://extensions` → Developer mode → Load unpacked). The staff consoles
+are `http://SERVER:8765/admin` (IT: set-up, lists, unblock requests) and `http://SERVER:8765/counselor` (danger
+alerts); each has its own key, printed when the server starts.
 
 ## Hardware
 

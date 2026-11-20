@@ -65,6 +65,29 @@ async function saveTabResult(tabId, result) {
   await chrome.storage.session.set({ ['tab_' + tabId]: result });
 }
 
+// The last few pages checked in each tab (kept in this browser's memory only). They are sent with a danger report
+// as context for staff, like the activity before an alert that existing products show.
+async function rememberPage(tabId, page) {
+  const name = 'recent_' + tabId;
+  const list = (await chrome.storage.session.get(name))[name] || [];
+  if (!list.length || list[list.length - 1].url !== page.url) {
+    list.push({ url: page.url, title: (page.title || '').slice(0, 200), time: new Date().toISOString() });
+  }
+  await chrome.storage.session.set({ [name]: list.slice(-6) });
+}
+
+// A screenshot of the visible part of the tab, only if that tab is the one showing in its window (otherwise the
+// picture would be of a different page). JPEG, so it stays small.
+async function screenshotOf(tab) {
+  try {
+    const [active] = await chrome.tabs.query({ active: true, windowId: tab.windowId });
+    if (!active || active.id !== tab.id) return '';
+    return await chrome.tabs.captureVisibleTab(tab.windowId, { format: 'jpeg', quality: 70 });
+  } catch (err) {
+    return '';   // e.g. the window is minimized: the report is sent without a screenshot
+  }
+}
+
 async function checkPage(page, tabId) {
   const settings = await getSettings();
   const host = new URL(page.url).hostname.replace(/^www\./, '');
@@ -82,6 +105,7 @@ async function checkPage(page, tabId) {
     return result;
   }
   setBadge(tabId, '...', '#777');
+  await rememberPage(tabId, page);
   try {
     const result = await post(settings, '/check', { page, settings: serverSettings(settings), device: await deviceId() });
     setBadge(tabId, result.blocked ? 'BLK' : 'OK', result.blocked ? '#c0392b' : '#2e8b57');
@@ -105,8 +129,11 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     (async () => {
       const settings = await getSettings();
       try {
+        const screenshot = await screenshotOf(sender.tab);
+        const name = 'recent_' + sender.tab.id;
+        const recent = (await chrome.storage.session.get(name))[name] || [];
         const r = await post(settings, '/report', { result: message.result, page: message.page, html: message.html,
-          device: await deviceId() });
+          screenshot, recent, device: await deviceId() });
         sendResponse({ ok: true, id: r.id });
       } catch (err) { sendResponse({ ok: false, error: err.message }); }
     })();
@@ -171,4 +198,4 @@ chrome.runtime.onStartup.addListener(async () => {
   if (!enabled) applySwitch(false);
 });
 
-chrome.tabs.onRemoved.addListener((tabId) => chrome.storage.session.remove('tab_' + tabId));
+chrome.tabs.onRemoved.addListener((tabId) => chrome.storage.session.remove(['tab_' + tabId, 'recent_' + tabId]));

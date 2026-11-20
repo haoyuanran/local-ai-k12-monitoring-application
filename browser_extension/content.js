@@ -31,18 +31,29 @@
     lastLength = page.length;
     chrome.runtime.sendMessage({ type: 'check', page }, (result) => {
       if (chrome.runtime.lastError || !result) return;
-      if (result.danger && result.danger.report_requested && !reported) sendReport(result, page);
-      if (result.blocked && !overlayShown) showOverlay(result);
+      const block = () => { if (result.blocked && !overlayShown) showOverlay(result); };
+      if (result.danger && result.danger.report_requested && !reported) {
+        // The screenshot is taken before the block notice covers the page; at most 2 s later the notice is shown
+        let done = false;
+        const once = () => { if (!done) { done = true; block(); } };
+        sendReport(result, page, once);
+        setTimeout(once, 2000);
+      } else {
+        block();
+      }
     });
   }
 
   // The server found signs that someone may be in danger: send it this page's HTML for the school's staff.
   // Only happens when the school's server runs with --reports; the server keeps reports for a few days.
-  function sendReport(result, page) {
+  function sendReport(result, page, then) {
     reported = true;
     const html = '<!doctype html>\n' + document.documentElement.outerHTML.slice(0, 5000000);
     const { blocks, ...meta } = page;
-    chrome.runtime.sendMessage({ type: 'report', result, page: meta, html }, () => void chrome.runtime.lastError);
+    chrome.runtime.sendMessage({ type: 'report', result, page: meta, html }, () => {
+      void chrome.runtime.lastError;
+      if (then) then();
+    });
   }
 
   function el(tag, style, text) {
