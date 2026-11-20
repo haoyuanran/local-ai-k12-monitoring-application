@@ -126,10 +126,11 @@ class Reviewer:
         table = lm.embed_tokens_per_layer
         key = 'model.language_model.embed_tokens_per_layer.weight'
         with safe_open(_weight_files(folder)[key], 'pt', device='cpu') as f:
-            weight = f.get_tensor(key).to(torch.bfloat16)
+            weight = f.get_tensor(key).to(torch.bfloat16, copy=True)   # own copy: not a view of the file
         table.weight = torch.nn.Parameter(weight, requires_grad=False)
-        for name, buf in list(table.named_buffers()):
-            table.register_buffer(name, buf.to('cpu'), persistent=False)
+        # The scale buffer may still be an empty placeholder (meta tensor): rebuild it from the stored factor
+        table.register_buffer('embed_scale', torch.tensor(float(getattr(table, 'scalar_embed_scale', 1.0))),
+                              persistent=False)
 
         class CpuLookup(torch.nn.Module):
             def __init__(self, inner):

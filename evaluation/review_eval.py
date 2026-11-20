@@ -34,7 +34,8 @@ def main():
     model = sys.argv[5] if len(sys.argv) > 5 else 'google/gemma-4-E2B-it'
     part = sys.argv[6] if len(sys.argv) > 6 else 'test'
     prompt = sys.argv[7] if len(sys.argv) > 7 else 'v1'
-    tag = f'{part}_{prompt}'
+    short = os.path.basename(model.rstrip('/\\')).replace('gemma-4-', '').lower()
+    tag = f'{part}_{prompt}' + ('' if model == 'google/gemma-4-E2B-it' else '_' + short)
     with open(split_path, 'rb') as fh:
         split = pickle.load(fh)
     z = np.load(scores_path)

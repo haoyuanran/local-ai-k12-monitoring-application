@@ -126,8 +126,11 @@ Hardware: NVIDIA RTX 3070 8 GB (undervolted, +200 MHz memory clock), AMD Ryzen 7
 - DeBERTa's probabilities never exceed 0.96, so review bands with an upper bound of 0.98 equal "review all
   flags"; the control panel's presets were changed to 0.95.
 - Consequence for the system: the reviewer is optional (off by default, `--reviewer`), and its cut-off is a
-  server option (`--reviewer-threshold`). Its useful role is the danger category for reports, not the block
-  decision.
+  server option (`--reviewer-threshold`).
+- Danger categories: on the labelled texts among the same 2,000 (14 self-harm, 103 threat, 103 drugs/weapons,
+  6 child-safety), the small danger classifier (section 6) beats Gemma's category on recall and precision for
+  threat and drugs/weapons, and Gemma found none of the 6 child-safety texts. So reports always take their danger
+  types from the classifier; the reviewer's category is only shown.
 
 ### 7b. A second prompt (chosen on validation, checked once on test)
 - Prompt v2 (`reviewer.SYSTEM_V2`) adds what the data labels as blocked but v1 left out: insults, profanity aimed
@@ -145,8 +148,19 @@ Hardware: NVIDIA RTX 3070 8 GB (undervolted, +200 MHz memory clock), AMD Ryzen 7
   with cut-off 0.5 it is slightly worse than DeBERTa alone (DeBERTa 0.78 + Gemma v2: 90.8% vs 91.3%).
 - Conclusion: a 2-billion-effective-parameter zero-shot LLM does not improve on the fine-tuned DeBERTa-v3 for the
   block decision on this data, with either prompt. v2 removes most of the harm v1 did, so it is the server's prompt
-  (`--reviewer-prompt v2`), and the reviewer stays optional. Larger local LLMs (Gemma 4 E4B or 12B) need more GPU
-  memory than the RTX 3070 has next to DeBERTa; testing them is future work on bigger hardware.
+  (`--reviewer-prompt v2`), and the reviewer stays optional.
+- Gemma 4 E4B-it (4-bit, same CPU per-layer table; checked on validation only, prompt v2): 4.5 GB peak GPU memory,
+  0.25 s per text, 30 s to load, so it does fit next to DeBERTa on the 8 GB card. Judging every text alone it is far
+  better than E2B (85.8% vs 71.5%), but as a reviewer of DeBERTa's flags it is worse (88.4%: 5.8% wrongly blocked,
+  17.5% missed, vs DeBERTa alone 92.0% and E2B 91.6%). It allows many texts the data labels as blocked, and with
+  confidence: even at cut-off 0.01 it reaches only 89.9% (14.1% missed). Since it does not beat the E2B reviewer or
+  DeBERTa alone on validation, it was not run on test (the test texts are kept for chosen setups).
+- So a bigger zero-shot reviewer is not the fix on this data: the gap is the datasets' labelling policy, which the
+  fine-tuned model learned. Larger LLMs (Gemma 4 12B or above) do not fit the RTX 3070; testing them is future work.
+- Bug found while testing E4B: the per-layer table read from the safetensors file was a view of the memory-mapped
+  file, so after the file closed some rows could turn into NaN (seen with E4B only, not every run). The table is now
+  copied into its own memory (`reviewer.py`); the E2B results above were checked to have no NaN (all outputs were
+  valid probabilities).
 - Cost of the review: 0.11-0.17 s per piece; reviewing every flag sends about half of the balanced test texts (and
   about 10% of ordinary browsing text) to the LLM. See section 9.
 

@@ -346,11 +346,13 @@ def check_text(page, models, settings, result, reasons):
                 answers = reviewer.review([p['judged'] for p in todo])
             for p, a in zip(todo, answers):
                 p['review'] = a
+                p['flagged'] = p['blocked']
                 p['blocked'] = a['blocked']
-                p['danger'] = a['danger']
-    # Danger types of the blocked pieces that the reviewer did not already classify
+    # Danger types (for reports) from the danger classifier, which beat the reviewer's categories in testing. Pieces
+    # the text model flagged are included even if the reviewer let them through: a missed report is the worse error
+    flagged = [p.pop('flagged', False) or p['blocked'] for p in pieces]
     if config['reports']:
-        need = [p for p in pieces if p['blocked'] and p['review'] is None]
+        need = [p for p, f in zip(pieces, flagged) if f]
         for p, types in zip(need, danger_types([p['judged'] for p in need])):
             p['danger'] = types
     for p in pieces:
@@ -387,7 +389,7 @@ def _check_page(page, models, settings):
         check_domain(host, models, settings, result, reasons)
     if settings.get('checkText', True) and result.get('policy', {}).get('rule') != 'block':
         check_text(page, models, settings, result, reasons)
-    types = sorted({t for p in result.get('text', {}).get('pieces', []) if p['blocked'] for t in p['danger']})
+    types = sorted({t for p in result.get('text', {}).get('pieces', []) for t in p['danger']})
     if config['reports'] and types:
         result['danger'] = dict(types=types, report_requested=True)
     result.update(blocked=bool(reasons), reasons=reasons)
