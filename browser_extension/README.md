@@ -28,19 +28,26 @@ After you edit any extension file, click the reload arrow on the extension's car
 ## 3. Use it
 
 - **Opening a page.** When a page loads, the extension reads what a student can see: the address, title, meta description and visible text. The server then runs:
-  - the domain model on the host name;
+  - the domain model on the address. The domain model wrongly blocks most subdomains of big sites, because in its training data almost all subdomains were blocked. So a subdomain of a well-known allowed site is judged by that site's main domain: `classroom.google.com` is judged as `google.com`. "Well-known" means the main domain is allowed, in the Tranco top 100,000, and not a hosting platform (a main domain with 20 or more blocked subdomains, such as `blogspot.*`, `tumblr.com` or `github.io`); the list is `trusted_main_domains.txt`, built by `make_trusted_domains.py`. Everything else is judged by its full address. To judge the full address instead, change **Which part of the address the domain model judges** in the control panel;
   - the text model on the visible text, in pieces of about 1000 characters.
-- **The badge** shows `OK`, `BLK` (blocked), `...` (checking), `?` (server not running) or `skip` (site on the allow list).
+- **The on/off switch** is at the top of the popup and the control panel, or press **Alt+Shift+F**. It applies at once to every open tab: off removes any block notice and shows `OFF` on the badge; on checks the open pages again. To change the shortcut, open `brave://extensions/shortcuts`.
+- **The badge** shows `OK`, `BLK` (blocked), `...` (checking), `?` (server not running), `skip` (site on the allow list) or `OFF` (filter switched off).
 - **A blocked page** is covered by a notice that shows the reasons and the highest-scoring blocked pieces of text. It has three buttons:
   - **Go back**
   - **Show page anyway (testing)**
   - **Always allow this site**
 - **The popup** (click the icon) shows:
   - whether the server is running;
+  - the on/off switch;
   - the current page's scores;
-  - the settings: turn the filter, the domain check or the text check on or off; the number of blocked pieces needed to block a page; the piece size; the most pieces checked per page; and a button to clear the allow list.
+  - the settings: turn the domain check or the text check on or off; the number of blocked pieces needed to block a page; the piece size; the most pieces checked per page; and a button to clear the allow list.
 
   Settings apply to the next page you open or reload.
+- **The control panel** (the popup's **Control panel** button, or right-click the icon → **Options**) opens in a tab:
+  - **Models:** pick the domain and page text models from any saved run (filter by group folder, e.g. `2026-11_newer`) and click **Load these models**. The server switches without a restart; pages aren't checked while it loads. **Best models** picks DeBERTa-v3-large again. The server window prints `switched models ...`.
+  - **Second opinion from Qwen:** when the main model's P(blocked) for a piece (or the domain) is inside a range you set, Qwen 2.5 7B decides instead. Set the lower and upper bounds with the number boxes or the two sliders (default 0.20–0.80); the range doesn't have to be centred. Presets: narrow 0.40–0.60, wide 0.20–0.80, everything allowed (0.00–0.50, double-checks what the main model lets through), everything blocked (0.50–1.00), and everything (0–1). It can be turned on for page text and for the domain separately (off by default; Qwen got only 59% of domains right). The block notice and popup show `0.412 -> Qwen 0.873` for pieces Qwen decided.
+  - **Settings** and the **allow list** (remove sites one by one).
+  - GPU memory: Qwen (about 5.5 GB) plus DeBERTa-v3-large nearly fill 8 GB. If they don't fit, Windows moves part of them into normal RAM and checks get slower.
 - **Text that loads later.** Pages that load more text after opening (feeds, search results) are checked up to two more times in the first 30 seconds.
 
 ## Brave notes

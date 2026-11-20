@@ -10,6 +10,7 @@
   let lastLength = 0;
   let rechecks = 0;
   let overlayShown = false;
+  let overlay = null;   // the block notice, while it is shown
 
   function readPage() {
     // innerText only contains rendered text: scripts, styles and hidden elements are left out
@@ -43,6 +44,7 @@
   function showOverlay(result) {
     overlayShown = true;
     const holder = document.createElement('div');
+    overlay = holder;
     holder.style.cssText = 'all: initial; position: fixed; inset: 0; z-index: 2147483647;';
     const root = holder.attachShadow({ mode: 'closed' });
     const page = el('div', 'position:fixed;inset:0;background:#f4f1ea;color:#1f2933;font:16px/1.5 system-ui,sans-serif;'
@@ -57,15 +59,16 @@
 
     const details = el('div', 'font-size:14px;color:#3e4c59;background:#f5f7fa;border-radius:8px;padding:12px 14px;');
     if (result.domain) {
-      details.append(el('div', '', `Domain: P(blocked) ${fmt(result.domain.score, 3)} `
-        + `(blocks at ${fmt(result.domain.threshold, 2)}) - ${result.domain.model}`));
+      details.append(el('div', '', `Domain${result.domain.judged && result.domain.judged !== result.host ? ` (judged as ${result.domain.judged})` : ''}: P(blocked) ${fmt(result.domain.score, 3)} `
+        + `(blocks at ${fmt(result.domain.threshold, 2)}) - ${result.domain.model}`
+        + (result.domain.qwen ? `; unsure, so Qwen decided (${fmt(result.domain.qwen.score, 3)})` : '')));
     }
     if (result.text) {
       details.append(el('div', '', `Page text: ${result.text.blocked} of ${result.text.checked} pieces blocked - ${result.text.model}`));
       const worst = result.text.pieces.filter((p) => p.blocked).sort((a, b) => (b.score ?? 0) - (a.score ?? 0)).slice(0, 3);
       for (const piece of worst) {
         details.append(el('div', 'margin-top:8px;padding-left:10px;border-left:3px solid #c0392b;color:#52606d;',
-          `${fmt(piece.score, 3)}: "${piece.text.slice(0, 160)}${piece.text.length > 160 ? '...' : ''}"`));
+          `${fmt(piece.score, 3)}${piece.qwen ? ` -> Qwen ${fmt(piece.qwen.score, 3)}` : ''}: "${piece.text.slice(0, 160)}${piece.text.length > 160 ? '...' : ''}"`));
       }
     }
     card.append(details);
@@ -93,6 +96,18 @@
     document.documentElement.append(holder);
     document.documentElement.style.overflow = 'hidden';
   }
+
+  // The on/off switch: off removes the block notice at once, on checks this page again
+  chrome.runtime.onMessage.addListener((message) => {
+    if (message.type === 'filterOff' && overlay) {
+      overlay.remove();
+      overlay = null;
+      overlayShown = false;
+      document.documentElement.style.overflow = '';
+    } else if (message.type === 'filterOn' && !overlayShown) {
+      check();
+    }
+  });
 
   check();
   // Pages that load their text later (search results, social feeds): check again when a lot of text appears

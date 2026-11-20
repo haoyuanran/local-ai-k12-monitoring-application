@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>K-12 Filter: Control panel</title>
+<style>
+  :root {
+    --bg: #f5f7fa; --card: #fff; --text: #1f2933; --muted: #7b8794; --line: #e4e7eb;
+    --accent: #2563eb; --ok: #2e8b57; --bad: #c0392b; --warn: #b7791f; --warn-bg: #fff8e6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181d; --card: #1e2229; --text: #e4e7eb; --muted: #9aa5b1; --line: #323843;
+      --accent: #6b9cff; --ok: #4cc38a; --bad: #ff6b5e; --warn: #f0b84d; --warn-bg: #2d2617;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { font: 14px/1.5 system-ui, sans-serif; color: var(--text); background: var(--bg); margin: 0; }
+  main { max-width: 860px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 22px; margin: 0; }
+  .sub { color: var(--muted); margin: 2px 0 20px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; margin-bottom: 16px; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 12px; }
+  .status { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--muted); flex: none; }
+  .dot.ok { background: var(--ok); } .dot.bad { background: var(--bad); } .dot.busy { background: var(--warn); }
+  .muted { color: var(--muted); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
+  label.field { display: block; font-weight: 600; margin-bottom: 4px; }
+  select, input[type=number] { font: inherit; color: var(--text); background: var(--card); border: 1px solid var(--line);
+    border-radius: 6px; padding: 6px 8px; width: 100%; }
+  .info { font-size: 12px; color: var(--muted); margin-top: 4px; min-height: 18px; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 7px 0;
+    border-top: 1px solid var(--line); }
+  .row:first-of-type { border-top: 0; }
+  .row input[type=number] { width: 90px; }
+  button { font: inherit; padding: 7px 14px; border-radius: 6px; border: 1px solid var(--line); background: var(--card);
+    color: var(--text); cursor: pointer; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  button:disabled { opacity: .5; cursor: default; }
+  .actions { display: flex; gap: 10px; align-items: center; margin-top: 14px; flex-wrap: wrap; }
+  .note { background: var(--warn-bg); color: var(--warn); border-radius: 6px; padding: 8px 10px; margin-top: 12px; font-size: 13px; }
+  .msg.bad { color: var(--bad); } .msg.ok { color: var(--ok); }
+  ul.allow { list-style: none; margin: 0; padding: 0; }
+  ul.allow li { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-top: 1px solid var(--line); }
+  ul.allow li:first-child { border-top: 0; }
+  ul.allow button { padding: 3px 10px; font-size: 13px; }
+
+  .switch { position: relative; display: inline-block; width: 46px; height: 26px; flex: none; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .switch span { position: absolute; inset: 0; border-radius: 26px; background: #9aa5b1; cursor: pointer; transition: background .15s; }
+  .switch span::before { content: ''; position: absolute; width: 20px; height: 20px; left: 3px; top: 3px; border-radius: 50%;
+    background: #fff; transition: transform .15s; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+  .switch input:checked + span { background: var(--ok); }
+  .switch input:checked + span::before { transform: translateX(20px); }
+  .switch input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .power { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .power b { font-size: 18px; }
+  .power .switch { transform: scale(1.25); transform-origin: right center; }
+  body.off .dim { opacity: .5; }
+  .band-inputs { display: flex; align-items: center; gap: 6px; }
+  .band-inputs input { width: 80px; }
+  .band { position: relative; height: 28px; margin: 6px 0 0; }
+  .band::before { content: ''; position: absolute; left: 0; right: 0; top: 12px; height: 6px; border-radius: 3px; background: var(--line); }
+  .band-fill { position: absolute; top: 12px; height: 6px; border-radius: 3px; background: var(--accent); }
+  .band input[type=range] { position: absolute; left: 0; width: 100%; top: 4px; margin: 0; background: none;
+    pointer-events: none; -webkit-appearance: none; appearance: none; }
+  .band input[type=range]::-webkit-slider-runnable-track { background: none; height: 22px; }
+  .band input[type=range]::-webkit-slider-thumb { pointer-events: auto; -webkit-appearance: none; width: 18px; height: 18px;
+    margin-top: 2px; border-radius: 50%; background: var(--card); border: 2px solid var(--accent); cursor: pointer; }
+  .band-scale { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+  .presets { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .presets button { padding: 4px 10px; font-size: 13px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>K-12 Filter control panel</h1>
+  <p class="sub">Research prototype. Everything here runs on this PC through the local filter server.</p>
+
+  <section class="card power" id="power">
+    <div><b id="powerText">Filter is on</b>
+      <div class="muted" id="powerHint">Pages are checked as they open. Shortcut: Alt+Shift+F.</div></div>
+    <label class="switch"><input type="checkbox" id="enabled" aria-label="Filter on"><span></span></label>
+  </section>
+
+  <section class="card">
+    <h2>Server</h2>
+    <div class="status"><span id="dot" class="dot"></span><span id="serverText">Checking the server...</span></div>
+    <div id="serverHelp" class="info" hidden>Start <b>K-12 Filter Server.exe</b> in the project folder, wait for
+      "ready on http://127.0.0.1:8765", then click Refresh.</div>
+    <div class="actions"><button id="refresh">Refresh</button></div>
+  </section>
+
+  <section class="card dim" id="modelsCard">
+    <h2>Models</h2>
+    <div class="row" style="border:0;padding-top:0">
+      <span>Show runs from</span>
+      <select id="group" style="width:auto;min-width:200px"></select>
+    </div>
+    <div class="grid" style="margin-top:8px">
+      <div>
+        <label class="field" for="domainModel">Domain model <span class="muted">(checks the site's address)</span></label>
+        <select id="domainModel"></select>
+        <div id="domainInfo" class="info"></div>
+      </div>
+      <div>
+        <label class="field" for="textModel">Page text model <span class="muted">(checks the visible text)</span></label>
+        <select id="textModel"></select>
+        <div id="textInfo" class="info"></div>
+      </div>
+    </div>
+    <div id="mixNote" class="note" hidden>Qwen 2.5 7B (about 5.5 GB) and a fine-tuned transformer together nearly fill
+      the 8 GB GPU. If the GPU runs out of memory, Windows moves part of them into normal RAM and checks get much slower.</div>
+    <div class="actions">
+      <button id="apply" class="primary" disabled>Load these models</button>
+      <button id="best">Best models</button>
+      <span id="applyMsg" class="msg muted"></span>
+    </div>
+    <div class="info">Loading takes from a few seconds (classical models) to about a minute (Qwen). Pages aren't
+      checked while models load. Results cached by the server are cleared after a switch.</div>
+  </section>
+
+  <section class="card dim">
+    <h2>Second opinion from Qwen</h2>
+    <p class="muted" style="margin:0 0 10px">When the main model's P(blocked) for a piece of text (or the domain)
+      falls inside the range below, Qwen 2.5 7B checks it and Qwen's answer decides it. The range doesn't have to be
+      centred: for example 0.00&ndash;0.50 double-checks everything the main model allows.</p>
+    <div id="qwenMissing" class="note" hidden>No saved run has Qwen 2.5 7B, so this can't be used.</div>
+    <div class="row"><span>Ask Qwen about unsure <b>page text</b></span><input type="checkbox" id="qwenText"></div>
+    <div class="row"><span>Ask Qwen about an unsure <b>domain</b> <span class="muted">(Qwen got 59% of domains right in testing)</span></span>
+      <input type="checkbox" id="qwenDomain"></div>
+    <div class="row"><span>Ask Qwen when P(blocked) is from</span>
+      <span class="band-inputs"><input type="number" id="qwenLow" min="0" max="1" step="0.01"> to
+        <input type="number" id="qwenHigh" min="0" max="1" step="0.01"></span></div>
+    <div class="band">
+      <div class="band-fill" id="bandFill"></div>
+      <input type="range" id="qwenLowRange" min="0" max="1" step="0.01" aria-label="Lower bound">
+      <input type="range" id="qwenHighRange" min="0" max="1" step="0.01" aria-label="Upper bound">
+    </div>
+    <div class="band-scale"><span>0.00 sure it's fine</span><span>0.50</span><span>1.00 sure it's blocked</span></div>
+    <div class="presets">
+      <button data-band="0.40,0.60">Narrow 0.40&ndash;0.60</button>
+      <button data-band="0.20,0.80">Wide 0.20&ndash;0.80</button>
+      <button data-band="0,0.50">Everything allowed</button>
+      <button data-band="0.50,1">Everything blocked</button>
+      <button data-band="0,1">Everything</button>
+    </div>
+    <div class="info" id="qwenHint"></div>
+    <div class="info">The first question loads Qwen (about 30 seconds, about 5.5 GB of GPU memory). Every question
+      to Qwen adds time, so a wider range makes pages slower. Ignored when Qwen is already the main model.</div>
+  </section>
+
+  <section class="card dim">
+    <h2>What gets checked</h2>
+    <div class="row"><span>Check the domain</span><input type="checkbox" id="checkDomain"></div>
+    <div class="row"><span>Which part of the address the domain model judges
+        <span class="info" style="display:block">The domain model wrongly blocks most subdomains of big sites
+          (drive.google.com, teams.microsoft.com). In "main domain" mode a subdomain of a well-known allowed site is
+          judged by that site's main domain; everything else, including pages on hosting platforms
+          (name.blogspot.com, name.github.io), is still judged by its full address.</span></span>
+      <select id="domainMode" style="width:auto">
+        <option value="main">Main domain (recommended)</option>
+        <option value="full">Full address</option>
+      </select></div>
+    <div class="row"><span>Check the page text</span><input type="checkbox" id="checkText"></div>
+    <div class="row"><span>Blocked pieces needed to block a page</span><input type="number" id="minBlocked" min="1" max="20"></div>
+    <div class="row"><span>Characters per piece of text</span><input type="number" id="chunkSize" min="300" max="1500" step="100"></div>
+    <div class="row"><span>Most pieces checked per page</span><input type="number" id="maxChunks" min="5" max="200" step="5"></div>
+    <div class="actions"><button id="resetSettings">Reset to defaults</button>
+      <span class="muted">Changes apply to the next page you open or reload.</span></div>
+  </section>
+
+  <section class="card dim">
+    <h2>Always allowed sites</h2>
+    <ul id="allowList" class="allow"></ul>
+    <div id="allowEmpty" class="muted">No sites yet. Use "Always allow this site" on a block notice to add one.</div>
+    <div class="actions"><button id="clearAllow">Clear all</button></div>
+  </section>
+</main>
+<script src="options.js"></script>
+</body>
+</html>

@@ -16,15 +16,31 @@
   .piece.hit { border-left-color: #c0392b; }
   label { display: flex; justify-content: space-between; align-items: center; margin: 4px 0; gap: 8px; }
   input[type=number] { width: 70px; }
+
+  .switch { position: relative; display: inline-block; width: 46px; height: 26px; flex: none; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .switch span { position: absolute; inset: 0; border-radius: 26px; background: #9aa5b1; cursor: pointer; transition: background .15s; }
+  .switch span::before { content: ''; position: absolute; width: 20px; height: 20px; left: 3px; top: 3px; border-radius: 50%;
+    background: #fff; transition: transform .15s; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+  .switch input:checked + span { background: #2e8b57; }
+  .switch input:checked + span::before { transform: translateX(20px); }
+  .switch input:focus-visible + span { outline: 2px solid #2563eb; outline-offset: 2px; }
+  .power { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px;
+    border-bottom: 1px solid #e4e7eb; background: #eef7f1; }
+  .power.off { background: #fbeeec; }
+  .power b { font-size: 15px; }
+  body.off .dim { opacity: .45; }
   button { font: inherit; padding: 4px 10px; border-radius: 6px; border: 1px solid #9aa5b1; background: #fff; cursor: pointer; }
 </style>
 </head>
 <body>
-<header><b>K-12 Filter</b> <span class="muted">research prototype</span><div id="server">Checking the server...</div></header>
-<section><h2>This page</h2><div id="result" class="muted">No result yet. Reload the page to check it.</div></section>
-<section>
+<header><b>K-12 Filter</b> <span class="muted">research prototype</span><div id="server">Checking the server...</div>
+  <button id="openPanel" style="margin-top:8px">Control panel (models, Qwen, settings)</button></header>
+<div class="power" id="power"><div><b id="powerText">Filter is on</b><div class="muted" id="powerHint">Pages are checked as they open.</div></div>
+  <label class="switch" title="Turn the filter on or off (Alt+Shift+F)"><input type="checkbox" id="enabled" aria-label="Filter on"><span></span></label></div>
+<section class="dim"><h2>This page</h2><div id="result" class="muted">No result yet. Reload the page to check it.</div></section>
+<section class="dim">
   <h2>Settings</h2>
-  <label>Filter on <input type="checkbox" id="enabled"></label>
   <label>Check the domain <input type="checkbox" id="checkDomain"></label>
   <label>Check the page text <input type="checkbox" id="checkText"></label>
   <label>Blocked pieces needed to block <input type="number" id="minBlocked" min="1" max="20"></label>

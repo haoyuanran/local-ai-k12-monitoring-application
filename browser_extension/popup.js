@@ -1,5 +1,6 @@
 // K-12 Filter popup: server status, the current tab's result and the settings.
-const DEFAULTS = { enabled: true, checkDomain: true, checkText: true, minBlocked: 1, chunkSize: 1000, maxChunks: 50, allowlist: [] };
+const DEFAULTS = { enabled: true, domainMode: 'main', checkDomain: true, checkText: true, minBlocked: 1, chunkSize: 1000, maxChunks: 50,
+  qwenText: false, qwenDomain: false, qwenLow: 0.2, qwenHigh: 0.8, allowlist: [] };
 const $ = (id) => document.getElementById(id);
 const fmt = (x, digits) => (x === null || x === undefined ? 'n/a' : x.toFixed(digits));
 
@@ -20,18 +21,25 @@ function showResult(result) {
   box.append(line('verdict ' + (result.blocked ? 'blocked' : 'allowed'), result.blocked ? 'BLOCKED' : 'Allowed'));
   if (result.reasons.length) box.append(line('', 'Because ' + result.reasons.join(' and ') + '.'));
   if (result.domain) {
-    box.append(line('', `Domain ${result.host}: ${fmt(result.domain.score, 3)} (blocks at ${fmt(result.domain.threshold, 2)})`));
+    const judged = result.domain.judged && result.domain.judged !== result.host ? ` (judged as ${result.domain.judged})` : '';
+    box.append(line('', `Domain ${result.host}${judged}: ${fmt(result.domain.score, 3)} (blocks at ${fmt(result.domain.threshold, 2)})`));
+    const q = result.domain.qwen;
+    if (q) box.append(line('muted', `Unsure, so Qwen decided: ${q.blocked ? 'block' : 'allow'} (Qwen ${fmt(q.score, 3)})`));
   }
   if (result.text) {
     const t = result.text;
     box.append(line('', `Text: ${t.blocked} of ${t.checked} pieces blocked` + (t.total > t.checked ? ` (${t.total} pieces, first ${t.checked} checked)` : '')));
-    const top = [...t.pieces].sort((a, b) => (b.score ?? 0) - (a.score ?? 0)).slice(0, 3);
-    for (const p of top) box.append(line('piece' + (p.blocked ? ' hit' : ''), `${fmt(p.score, 3)}: ${p.text.slice(0, 120)}`));
+    if (t.qwen_asked) box.append(line('muted', `Qwen decided ${t.qwen_asked} unsure piece(s)`));
+    const top = [...t.pieces].sort((a, b) => (b.blocked - a.blocked) || ((b.score ?? 0) - (a.score ?? 0))).slice(0, 3);
+    for (const p of top) {
+      box.append(line('piece' + (p.blocked ? ' hit' : ''), `${fmt(p.score, 3)}${p.qwen ? ` -> Qwen ${fmt(p.qwen.score, 3)}` : ''}: ${p.text.slice(0, 120)}`));
+    }
   }
   box.append(line('muted', `Checked in ${result.seconds}s`));
 }
 
 async function init() {
+  $('openPanel').addEventListener('click', () => chrome.runtime.openOptionsPage());
   chrome.runtime.sendMessage({ type: 'status' }, (status) => {
     $('server').textContent = status && status.ok
       ? `Server running - domain: ${status.domain_model}; text: ${status.text_model}`
@@ -42,7 +50,19 @@ async function init() {
   if (tab) showResult((await chrome.storage.session.get('tab_' + tab.id))['tab_' + tab.id]);
 
   const settings = { ...DEFAULTS, ...(await chrome.storage.local.get(Object.keys(DEFAULTS))) };
-  for (const key of ['enabled', 'checkDomain', 'checkText']) {
+  const showPower = (on) => {
+    document.body.classList.toggle('off', !on);
+    $('power').classList.toggle('off', !on);
+    $('powerText').textContent = on ? 'Filter is on' : 'Filter is off';
+    $('powerHint').textContent = on ? 'Pages are checked as they open.' : 'Nothing is checked or blocked.';
+  };
+  $('enabled').checked = settings.enabled;
+  showPower(settings.enabled);
+  $('enabled').addEventListener('change', () => {
+    showPower($('enabled').checked);
+    chrome.storage.local.set({ enabled: $('enabled').checked });
+  });
+  for (const key of ['checkDomain', 'checkText']) {
     $(key).checked = settings[key];
     $(key).addEventListener('change', () => chrome.storage.local.set({ [key]: $(key).checked }));
   }

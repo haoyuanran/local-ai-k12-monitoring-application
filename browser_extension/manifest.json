@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "K-12 Filter (research prototype)",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "description": "Checks each page's address and visible text with the locally trained K-12 filter models (filter_server.py). Research prototype, not a real school filter.",
   "permissions": ["storage", "tabs"],
   "host_permissions": ["http://127.0.0.1:8765/*"],
@@ -18,5 +18,12 @@
     "default_title": "K-12 Filter",
     "default_icon": { "16": "icons/icon16.png", "48": "icons/icon48.png", "128": "icons/icon128.png" }
   },
+  "commands": {
+    "toggle-filter": {
+      "suggested_key": { "default": "Alt+Shift+F" },
+      "description": "Turn the K-12 Filter on or off"
+    }
+  },
+  "options_ui": { "page": "options.html", "open_in_tab": true },
   "icons": { "16": "icons/icon16.png", "48": "icons/icon48.png", "128": "icons/icon128.png" }
 }
