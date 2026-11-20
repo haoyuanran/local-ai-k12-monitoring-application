@@ -21,3 +21,7 @@ dist/
 __pycache__/
 .idea/
 .ipynb_checkpoints/
+
+# Local archive of earlier runs, notebooks and script versions (kept on this PC, not on GitHub)
+archive/
+training_progress.log
