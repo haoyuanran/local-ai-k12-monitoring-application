@@ -237,3 +237,30 @@ Hardware: NVIDIA RTX 3070 8 GB (undervolted, +200 MHz memory clock), AMD Ryzen 7
     assumes CUDA (bitsandbytes 4-bit loading in particular).
 - Larger institutions with more funding could run several GPUs or data-centre cards; the cost model scales the
   number of servers with load and can take any measured capacity (`--stress`).
+
+## 11. Data for the second-stage harm checker (`harm_data.py`; nothing trained yet)
+- New structure, no LLM: DeBERTa-v3 flags text -> a second classifier gives the danger types for alerts. Logistic
+  Regression and the DeBERTa family will be trained for that stage; the LLM step is dropped because it cut
+  capacity about 9x (section 9) without improving accuracy (section 7).
+- None of the danger-labelled texts in texts.db are generated: self-harm 1,409, threat 8,822, drugs/weapons 8,999,
+  child safety 977, all from BeaverTails, Aegis, civil_comments and OpenAI moderation. The 20,000 Claude-generated
+  texts (textsWithClaude.db) have no danger labels.
+- Self-harm was the thin and mismatched type (mostly prompts to a chatbot, not first-person posts). Added, capped at
+  3,000 posts per class: "Suicidal Ideation Detection Reddit Dataset" (Mafi and Alam, Mendeley Data, 2023,
+  CC BY 4.0, doi:10.17632/z8s6w86tr3.2; 15,477 posts from June to November 2023: r/SuicideWatch = self-harm,
+  CasualConversation / BenignExistence / CongratsLikeImFive = no danger type). Labels come from the subreddit, so
+  some are wrong both ways (e.g. a recovery story in an everyday subreddit). Kept locally in
+  `raw/mendeley_suicidal_reddit/` (not in the repository; re-download from the DOI).
+- Splits follow the main run: its validation and test texts stay validation and test; the extra data is split
+  80/10/10. Negatives are blocked texts without a danger type (what the checker will mostly see) plus half as many
+  allowed texts.
+
+  | split | texts | any danger | self-harm | threat | drugs/weapons | child safety |
+  |---|---|---|---|---|---|---|
+  | train | 134,297 | 19,380 | 3,713 (2,420 Reddit) | 7,933 | 8,169 | 890 |
+  | val | 3,846 | 715 | 317 (288 Reddit) | 197 | 214 | 23 |
+  | test | 9,690 | 1,557 | 377 (292 Reddit) | 612 | 610 | 64 |
+
+- Diluted test set: 600 short dangerous test texts each placed among allowed test texts (about 1,100 characters,
+  the size of a server piece), plus the same filler without the dangerous text as a control. It measures the miss
+  seen in section 8b. Child safety stays small (890 training texts); no more such data is collected or generated.
