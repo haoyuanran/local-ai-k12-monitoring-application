@@ -11,6 +11,7 @@
   let rechecks = 0;
   let overlayShown = false;
   let overlay = null;   // the block notice, while it is shown
+  let reported = false;  // a danger report is sent at most once per page
 
   function readPage() {
     // innerText only contains rendered text: scripts, styles and hidden elements are left out
@@ -30,8 +31,18 @@
     lastLength = page.length;
     chrome.runtime.sendMessage({ type: 'check', page }, (result) => {
       if (chrome.runtime.lastError || !result) return;
+      if (result.danger && result.danger.report_requested && !reported) sendReport(result, page);
       if (result.blocked && !overlayShown) showOverlay(result);
     });
+  }
+
+  // The server found signs that someone may be in danger: send it this page's HTML for the school's staff.
+  // Only happens when the school's server runs with --reports; the server keeps reports for a few days.
+  function sendReport(result, page) {
+    reported = true;
+    const html = '<!doctype html>\n' + document.documentElement.outerHTML.slice(0, 5000000);
+    const { blocks, ...meta } = page;
+    chrome.runtime.sendMessage({ type: 'report', result, page: meta, html }, () => void chrome.runtime.lastError);
   }
 
   function el(tag, style, text) {
@@ -60,15 +71,15 @@
     const details = el('div', 'font-size:14px;color:#3e4c59;background:#f5f7fa;border-radius:8px;padding:12px 14px;');
     if (result.domain) {
       details.append(el('div', '', `Domain${result.domain.judged && result.domain.judged !== result.host ? ` (judged as ${result.domain.judged})` : ''}: P(blocked) ${fmt(result.domain.score, 3)} `
-        + `(blocks at ${fmt(result.domain.threshold, 2)}) - ${result.domain.model}`
-        + (result.domain.qwen ? `; unsure, so Qwen decided (${fmt(result.domain.qwen.score, 3)})` : '')));
+        + `(blocks at ${fmt(result.domain.threshold, 2)}) - ${result.domain.model}`));
     }
     if (result.text) {
-      details.append(el('div', '', `Page text: ${result.text.blocked} of ${result.text.checked} pieces blocked - ${result.text.model}`));
+      details.append(el('div', '', `Page text: ${result.text.blocked} of ${result.text.checked} pieces blocked - ${result.text.model}`
+        + (result.text.reviewed ? `; ${result.text.reviewed} reviewed by ${result.text.reviewer}` : '')));
       const worst = result.text.pieces.filter((p) => p.blocked).sort((a, b) => (b.score ?? 0) - (a.score ?? 0)).slice(0, 3);
       for (const piece of worst) {
         details.append(el('div', 'margin-top:8px;padding-left:10px;border-left:3px solid #c0392b;color:#52606d;',
-          `${fmt(piece.score, 3)}${piece.qwen ? ` -> Qwen ${fmt(piece.qwen.score, 3)}` : ''}: "${piece.text.slice(0, 160)}${piece.text.length > 160 ? '...' : ''}"`));
+          `${fmt(piece.score, 3)}${piece.review ? ` -> reviewer ${fmt(piece.review.p_block, 3)} (${piece.review.category})` : ''}: "${piece.text.slice(0, 160)}${piece.text.length > 160 ? '...' : ''}"`));
       }
     }
     card.append(details);
@@ -81,14 +92,41 @@
       buttons.append(b);
     };
     button('Go back', true, () => (history.length > 1 ? history.back() : window.close()));
+    button('Request unblock', false, () => { requestBox.style.display = 'block'; reasonBox.focus(); });
     button('Show page anyway (testing)', false, () => { holder.remove(); document.documentElement.style.overflow = ''; });
-    button('Always allow this site', false, () => {
+    button('Allow on this device (testing)', false, () => {
       chrome.runtime.sendMessage({ type: 'allow', host: result.host || host }, () => {
         holder.remove();
         document.documentElement.style.overflow = '';
       });
     });
     card.append(buttons);
+
+    // Request unblock: the reason goes to the school's dashboard, where an admin approves or declines it
+    const requestBox = el('div', 'display:none;margin-top:16px;');
+    requestBox.append(el('label', 'display:block;font-size:14px;margin-bottom:6px;', "Why do you need this page? (for your school's staff)"));
+    const reasonBox = el('textarea', 'width:100%;box-sizing:border-box;min-height:70px;font:inherit;padding:8px;border-radius:8px;border:1px solid #9aa5b1;');
+    reasonBox.maxLength = 1000;
+    const sendRow = el('div', 'display:flex;gap:10px;align-items:center;margin-top:8px;');
+    const sendButton = el('button', 'font:inherit;padding:8px 16px;border-radius:8px;cursor:pointer;background:#1f2933;color:#fff;border:1px solid #1f2933;', 'Send request');
+    const sendNote = el('span', 'font-size:14px;color:#52606d;');
+    sendButton.addEventListener('click', () => {
+      sendButton.disabled = true;
+      sendNote.textContent = 'Sending...';
+      chrome.runtime.sendMessage({ type: 'unblockRequest', url: location.href, host: result.host || host,
+        reason: reasonBox.value.trim(), reasons: result.reasons }, (r) => {
+        if (chrome.runtime.lastError || !r || !r.ok) {
+          sendButton.disabled = false;
+          sendNote.textContent = 'Could not send the request' + (r && r.error ? ': ' + r.error : '.');
+        } else {
+          sendNote.textContent = "Sent. Your school's staff will look at it.";
+          reasonBox.disabled = true;
+        }
+      });
+    });
+    sendRow.append(sendButton, sendNote);
+    requestBox.append(reasonBox, sendRow);
+    card.append(requestBox);
     card.append(el('p', 'font-size:12px;color:#7b8794;margin:16px 0 0;',
       'Decided by the locally trained models for an MA research project. It can be wrong in both directions.'));
     page.append(card);

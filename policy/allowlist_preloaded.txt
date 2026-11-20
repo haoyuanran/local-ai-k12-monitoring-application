@@ -1,0 +1,130 @@
+# Preloaded allowlist of educational sites (K-12 Filter research prototype).
+# An entry allows the site and all its subdomains (khanacademy.org also allows www.khanacademy.org).
+# Allowlisted sites skip the domain check only: their page text is still checked, because sites such as YouTube
+# or a forum can be allowed and still show harmful content.
+# Admins add their own entries on the dashboard (saved to allowlist.txt); this file is the shipped default.
+
+# --- Google Workspace for Education (not sites.google.com: anyone can publish there) ---
+docs.google.com
+drive.google.com
+mail.google.com
+classroom.google.com
+accounts.google.com
+meet.google.com
+calendar.google.com
+forms.google.com
+forms.gle
+slides.google.com
+sheets.google.com
+script.google.com
+keep.google.com
+jamboard.google.com
+assignments.google.com
+myaccount.google.com
+chat.google.com
+scholar.google.com
+earth.google.com
+translate.google.com
+books.google.com
+arts.google.com
+edu.google.com
+gstatic.com
+googleusercontent.com
+
+# --- Microsoft 365 Education ---
+office.com
+microsoft365.com
+login.microsoftonline.com
+teams.microsoft.com
+onedrive.live.com
+outlook.office.com
+outlook.office365.com
+learn.microsoft.com
+forms.office.com
+sway.cloud.microsoft
+
+# --- Learning management, rostering and sign-in ---
+instructure.com
+schoology.com
+classlink.com
+clever.com
+powerschool.com
+infinitecampus.com
+seesaw.me
+blackboard.com
+moodle.org
+
+# --- Learning platforms and practice ---
+khanacademy.org
+ixl.com
+deltamath.com
+aleks.com
+desmos.com
+geogebra.org
+mathway.com
+wolframalpha.com
+prodigygame.com
+quizlet.com
+kahoot.it
+kahoot.com
+gimkit.com
+blooket.com
+quizizz.com
+wayground.com
+edpuzzle.com
+nearpod.com
+peardeck.com
+padlet.com
+canva.com
+brainpop.com
+flocabulary.com
+newsela.com
+commonlit.org
+readworks.org
+noredink.com
+typing.com
+typingclub.com
+duolingo.com
+code.org
+scratch.mit.edu
+w3schools.com
+developer.mozilla.org
+docs.python.org
+
+# --- Reference, science and libraries ---
+wikipedia.org
+britannica.com
+merriam-webster.com
+dictionary.com
+thesaurus.com
+nasa.gov
+nationalgeographic.com
+smithsonianmag.com
+si.edu
+loc.gov
+archives.gov
+pbslearningmedia.org
+pbs.org
+ted.com
+owl.purdue.edu
+easybib.com
+grammarly.com
+coursera.org
+edx.org
+ocw.mit.edu
+
+# --- College and testing ---
+collegeboard.org
+act.org
+commonapp.org
+studentaid.gov
+
+# --- Help and crisis support (never block these: a student searching for help must reach them) ---
+988lifeline.org
+crisistextline.org
+thetrevorproject.org
+samhsa.gov
+stopbullying.gov
+childhelphotline.org
+loveisrespect.org
+missingkids.org

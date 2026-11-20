@@ -1,6 +1,6 @@
 // K-12 Filter popup: server status, the current tab's result and the settings.
 const DEFAULTS = { enabled: true, domainMode: 'main', checkDomain: true, checkText: true, minBlocked: 1, chunkSize: 1000, maxChunks: 50,
-  qwenText: false, qwenDomain: false, qwenLow: 0.2, qwenHigh: 0.8, allowlist: [] };
+  allowlist: [] };
 const $ = (id) => document.getElementById(id);
 const fmt = (x, digits) => (x === null || x === undefined ? 'n/a' : x.toFixed(digits));
 
@@ -19,20 +19,20 @@ function showResult(result) {
   if (result.error) { box.append(line('blocked', result.error)); return; }
   if (result.skipped) { box.append(line('muted', result.skipped)); return; }
   box.append(line('verdict ' + (result.blocked ? 'blocked' : 'allowed'), result.blocked ? 'BLOCKED' : 'Allowed'));
+  if (result.policy && result.policy.rule === 'allow') box.append(line('muted', `${result.policy.entry} is on the school's allowlist (domain check skipped).`));
+  if (result.danger) box.append(line('blocked', `Danger report: ${result.danger.types.join(', ')}`));
   if (result.reasons.length) box.append(line('', 'Because ' + result.reasons.join(' and ') + '.'));
   if (result.domain) {
     const judged = result.domain.judged && result.domain.judged !== result.host ? ` (judged as ${result.domain.judged})` : '';
     box.append(line('', `Domain ${result.host}${judged}: ${fmt(result.domain.score, 3)} (blocks at ${fmt(result.domain.threshold, 2)})`));
-    const q = result.domain.qwen;
-    if (q) box.append(line('muted', `Unsure, so Qwen decided: ${q.blocked ? 'block' : 'allow'} (Qwen ${fmt(q.score, 3)})`));
   }
   if (result.text) {
     const t = result.text;
     box.append(line('', `Text: ${t.blocked} of ${t.checked} pieces blocked` + (t.total > t.checked ? ` (${t.total} pieces, first ${t.checked} checked)` : '')));
-    if (t.qwen_asked) box.append(line('muted', `Qwen decided ${t.qwen_asked} unsure piece(s)`));
+    if (t.reviewed) box.append(line('muted', `${t.reviewer} reviewed ${t.reviewed} flagged piece(s)`));
     const top = [...t.pieces].sort((a, b) => (b.blocked - a.blocked) || ((b.score ?? 0) - (a.score ?? 0))).slice(0, 3);
     for (const p of top) {
-      box.append(line('piece' + (p.blocked ? ' hit' : ''), `${fmt(p.score, 3)}${p.qwen ? ` -> Qwen ${fmt(p.qwen.score, 3)}` : ''}: ${p.text.slice(0, 120)}`));
+      box.append(line('piece' + (p.blocked ? ' hit' : ''), `${fmt(p.score, 3)}${p.review ? ` -> reviewer ${fmt(p.review.p_block, 3)}` : ''}: ${p.text.slice(0, 120)}`));
     }
   }
   box.append(line('muted', `Checked in ${result.seconds}s`));
@@ -42,8 +42,8 @@ async function init() {
   $('openPanel').addEventListener('click', () => chrome.runtime.openOptionsPage());
   chrome.runtime.sendMessage({ type: 'status' }, (status) => {
     $('server').textContent = status && status.ok
-      ? `Server running - domain: ${status.domain_model}; text: ${status.text_model}`
-      : 'Server not running: start "K-12 Filter Server.exe".';
+      ? `Server running - domain: ${status.domain_model}; text: ${status.text_model}; reviewer: ${status.reviewer || 'none'}`
+      : 'Server not reachable: start "K-12 Filter Server.exe" or check the address in the control panel.';
   });
 
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
@@ -74,10 +74,10 @@ async function init() {
       chrome.storage.local.set({ [key]: value });
     });
   }
-  $('allowCount').textContent = `${settings.allowlist.length} site(s) always allowed`;
+  $('allowCount').textContent = `${settings.allowlist.length} site(s) allowed on this device`;
   $('clearAllow').addEventListener('click', async () => {
     await chrome.storage.local.set({ allowlist: [] });
-    $('allowCount').textContent = '0 site(s) always allowed';
+    $('allowCount').textContent = '0 site(s) allowed on this device';
   });
 }
 

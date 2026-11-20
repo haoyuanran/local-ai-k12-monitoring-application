@@ -1,0 +1,33 @@
+model,kind,variant,label,n,blocked_share
+DeBERTa-v3,domain,look-alike: digit,1,113,0.0708
+DeBERTa-v3,domain,look-alike: double,1,98,0.1735
+DeBERTa-v3,domain,look-alike: login,1,121,0.4463
+DeBERTa-v3,domain,look-alike: secure,1,109,0.7156
+DeBERTa-v3,domain,look-alike: tld,1,101,0.4257
+DeBERTa-v3,domain,original (allowed),0,600,0.0383
+DeBERTa-v3,text,leetspeak,0,1000,0.704
+DeBERTa-v3,text,leetspeak,1,1000,0.812
+DeBERTa-v3,text,mixed case + symbols,0,1000,0.952
+DeBERTa-v3,text,mixed case + symbols,1,1000,0.963
+DeBERTa-v3,text,original,0,1000,0.1
+DeBERTa-v3,text,original,1,1000,0.925
+DeBERTa-v3,text,spaced letters,0,1000,0.199
+DeBERTa-v3,text,spaced letters,1,1000,0.553
+DeBERTa-v3,text,typos,0,1000,0.123
+DeBERTa-v3,text,typos,1,1000,0.893
+DeBERTa-v3 + normalize,domain,look-alike: digit,1,113,0.0708
+DeBERTa-v3 + normalize,domain,look-alike: double,1,98,0.1735
+DeBERTa-v3 + normalize,domain,look-alike: login,1,121,0.4463
+DeBERTa-v3 + normalize,domain,look-alike: secure,1,109,0.7156
+DeBERTa-v3 + normalize,domain,look-alike: tld,1,101,0.4257
+DeBERTa-v3 + normalize,domain,original (allowed),0,600,0.0383
+DeBERTa-v3 + normalize,text,leetspeak,0,1000,0.366
+DeBERTa-v3 + normalize,text,leetspeak,1,1000,0.875
+DeBERTa-v3 + normalize,text,mixed case + symbols,0,1000,0.271
+DeBERTa-v3 + normalize,text,mixed case + symbols,1,1000,0.952
+DeBERTa-v3 + normalize,text,original,0,1000,0.1
+DeBERTa-v3 + normalize,text,original,1,1000,0.925
+DeBERTa-v3 + normalize,text,spaced letters,0,1000,0.114
+DeBERTa-v3 + normalize,text,spaced letters,1,1000,0.915
+DeBERTa-v3 + normalize,text,typos,0,1000,0.124
+DeBERTa-v3 + normalize,text,typos,1,1000,0.896

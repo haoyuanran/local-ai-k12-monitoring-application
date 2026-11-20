@@ -1,0 +1,4 @@
+set,label,n,flagged,share
+unseen allowed domains,0,1706,0,0.0
+generated look-alikes,1,544,400,0.7353
+real phishing domains (data),1,3000,19,0.0063

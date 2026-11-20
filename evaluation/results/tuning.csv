@@ -1,0 +1,181 @@
+model,dataset,test_auc,ece_before,ece_after,temperature,operating_point,threshold,accuracy,precision,recall,flagged_share
+DeBERTa-v3,domain,0.9233,0.0596,0.0599,1.1661,saved,0.84,0.8568,0.9261,0.7754,0.4186
+DeBERTa-v3,domain,0.9233,0.0596,0.0599,1.1661,best accuracy,0.84,0.8568,0.9261,0.7754,0.4186
+DeBERTa-v3,domain,0.9233,0.0596,0.0599,1.1661,precision 90%,0.29,0.8549,0.8732,0.8305,0.4755
+DeBERTa-v3,domain,0.9233,0.0596,0.0599,1.1661,precision 95%,0.86,0.8558,0.9339,0.7657,0.4099
+DeBERTa-v3,domain,0.9233,0.0596,0.0599,1.1661,recall 95%,0.07,0.7044,0.6352,0.9602,0.7558
+DeBERTa-v3,domain,0.9233,0.0596,0.0599,1.1661,recall 98%,0.05,0.5759,0.5414,0.9928,0.9168
+DeBERTa-v3,text,0.9678,0.0291,0.0278,1.0755,saved,0.78,0.9088,0.9119,0.9049,0.4962
+DeBERTa-v3,text,0.9678,0.0291,0.0278,1.0755,best accuracy,0.78,0.9088,0.9119,0.9049,0.4962
+DeBERTa-v3,text,0.9678,0.0291,0.0278,1.0755,precision 90%,0.22,0.908,0.8895,0.9317,0.5237
+DeBERTa-v3,text,0.9678,0.0291,0.0278,1.0755,precision 95%,0.92,0.8831,0.9442,0.8143,0.4312
+DeBERTa-v3,text,0.9678,0.0291,0.0278,1.0755,recall 95%,0.12,0.9062,0.8761,0.9463,0.5401
+DeBERTa-v3,text,0.9678,0.0291,0.0278,1.0755,recall 98%,0.05,0.8495,0.7747,0.9858,0.6363
+DeBERTa-v3-large,domain,0.9322,0.0525,0.052,1.0081,saved,0.5,0.8705,0.9279,0.8035,0.433
+DeBERTa-v3-large,domain,0.9322,0.0525,0.052,1.0081,best accuracy,0.59,0.8681,0.9319,0.7942,0.4261
+DeBERTa-v3-large,domain,0.9322,0.0525,0.052,1.0081,precision 90%,0.3,0.866,0.8875,0.8383,0.4723
+DeBERTa-v3-large,domain,0.9322,0.0525,0.052,1.0081,precision 95%,0.68,0.8666,0.9389,0.7843,0.4177
+DeBERTa-v3-large,domain,0.9322,0.0525,0.052,1.0081,recall 95%,0.08,0.7149,0.644,0.9614,0.7465
+DeBERTa-v3-large,domain,0.9322,0.0525,0.052,1.0081,recall 98%,0.06,0.5891,0.5496,0.9874,0.8983
+DeBERTa-v3-large,text,0.9725,0.0427,0.0346,0.8169,saved,0.5,0.9176,0.9222,0.9122,0.4945
+DeBERTa-v3-large,text,0.9725,0.0427,0.0346,0.8169,best accuracy,0.62,0.9148,0.9285,0.8989,0.4841
+DeBERTa-v3-large,text,0.9725,0.0427,0.0346,0.8169,precision 90%,0.24,0.9137,0.8915,0.942,0.5283
+DeBERTa-v3-large,text,0.9725,0.0427,0.0346,0.8169,precision 95%,0.78,0.8972,0.9467,0.8418,0.4446
+DeBERTa-v3-large,text,0.9725,0.0427,0.0346,0.8169,recall 95%,0.2,0.9106,0.8811,0.9494,0.5388
+DeBERTa-v3-large,text,0.9725,0.0427,0.0346,0.8169,recall 98%,0.07,0.8718,0.8061,0.9792,0.6074
+Logistic Regression,domain,0.8599,0.0301,0.054,0.7295,saved,0.5,0.7799,0.8932,0.6358,0.3559
+Logistic Regression,domain,0.8599,0.0301,0.054,0.7295,best accuracy,0.43,0.7851,0.8513,0.6908,0.4057
+Logistic Regression,domain,0.8599,0.0301,0.054,0.7295,precision 90%,0.47,0.7828,0.8773,0.6577,0.3748
+Logistic Regression,domain,0.8599,0.0301,0.054,0.7295,precision 95%,0.58,0.7708,0.9282,0.5871,0.3162
+Logistic Regression,domain,0.8599,0.0301,0.054,0.7295,recall 95%,0.23,0.6726,0.6146,0.926,0.7534
+Logistic Regression,domain,0.8599,0.0301,0.054,0.7295,recall 98%,0.17,0.6057,0.5611,0.9702,0.8645
+Logistic Regression,text,0.877,0.0462,0.0538,0.8858,saved,0.5,0.8037,0.8148,0.786,0.4823
+Logistic Regression,text,0.877,0.0462,0.0538,0.8858,best accuracy,0.44,0.8074,0.796,0.8266,0.5192
+Logistic Regression,text,0.877,0.0462,0.0538,0.8858,precision 90%,0.59,0.7942,0.8411,0.7254,0.4312
+Logistic Regression,text,0.877,0.0462,0.0538,0.8858,precision 95%,0.8,0.7389,0.8827,0.5511,0.3122
+Logistic Regression,text,0.877,0.0462,0.0538,0.8858,recall 95%,0.3,0.7873,0.7333,0.9029,0.6156
+Logistic Regression,text,0.877,0.0462,0.0538,0.8858,recall 98%,0.2,0.7361,0.6679,0.9391,0.703
+ModernBERT,domain,0.9239,0.0332,0.0407,0.8438,saved,0.58,0.8569,0.9224,0.7794,0.4225
+ModernBERT,domain,0.9239,0.0332,0.0407,0.8438,best accuracy,0.59,0.8567,0.9239,0.7774,0.4207
+ModernBERT,domain,0.9239,0.0332,0.0407,0.8438,precision 90%,0.37,0.8559,0.8823,0.8214,0.4655
+ModernBERT,domain,0.9239,0.0332,0.0407,0.8438,precision 95%,0.65,0.8562,0.9358,0.7648,0.4086
+ModernBERT,domain,0.9239,0.0332,0.0407,0.8438,recall 95%,0.14,0.7148,0.6452,0.9542,0.7394
+ModernBERT,domain,0.9239,0.0332,0.0407,0.8438,recall 98%,0.11,0.6128,0.5646,0.9862,0.8733
+ModernBERT,text,0.96,0.0443,0.0278,0.7658,saved,0.58,0.896,0.888,0.9063,0.5103
+ModernBERT,text,0.96,0.0443,0.0278,0.7658,best accuracy,0.58,0.896,0.888,0.9063,0.5103
+ModernBERT,text,0.96,0.0443,0.0278,0.7658,precision 90%,0.54,0.8954,0.8822,0.9126,0.5172
+ModernBERT,text,0.96,0.0443,0.0278,0.7658,precision 95%,0.85,0.8426,0.9492,0.724,0.3814
+ModernBERT,text,0.96,0.0443,0.0278,0.7658,recall 95%,0.36,0.8882,0.8532,0.9378,0.5496
+ModernBERT,text,0.96,0.0443,0.0278,0.7658,recall 98%,0.15,0.8603,0.7925,0.9762,0.6158
+DeBERTa-v3 + DeBERTa-v3-large,domain,0.9343,0.0462,0.0457,1.0081,saved,0.5,0.8682,0.9113,0.8157,0.4475
+DeBERTa-v3 + DeBERTa-v3-large,domain,0.9343,0.0462,0.0457,1.0081,best accuracy,0.43,0.8657,0.8907,0.8337,0.468
+DeBERTa-v3 + DeBERTa-v3-large,domain,0.9343,0.0462,0.0457,1.0081,precision 90%,0.36,0.8628,0.8774,0.8434,0.4806
+DeBERTa-v3 + DeBERTa-v3-large,domain,0.9343,0.0462,0.0457,1.0081,precision 95%,0.65,0.8654,0.9438,0.7771,0.4117
+DeBERTa-v3 + DeBERTa-v3-large,domain,0.9343,0.0462,0.0457,1.0081,recall 95%,0.09,0.7536,0.6812,0.9534,0.6998
+DeBERTa-v3 + DeBERTa-v3-large,domain,0.9343,0.0462,0.0457,1.0081,recall 98%,0.06,0.6073,0.5609,0.9888,0.8815
+DeBERTa-v3 + DeBERTa-v3-large,text,0.9737,0.0392,0.024,0.8576,saved,0.5,0.9138,0.9108,0.9174,0.5036
+DeBERTa-v3 + DeBERTa-v3-large,text,0.9737,0.0392,0.024,0.8576,best accuracy,0.44,0.9134,0.9008,0.9291,0.5157
+DeBERTa-v3 + DeBERTa-v3-large,text,0.9737,0.0392,0.024,0.8576,precision 90%,0.33,0.9152,0.8924,0.9442,0.529
+DeBERTa-v3 + DeBERTa-v3-large,text,0.9737,0.0392,0.024,0.8576,precision 95%,0.83,0.8984,0.9476,0.8434,0.445
+DeBERTa-v3 + DeBERTa-v3-large,text,0.9737,0.0392,0.024,0.8576,recall 95%,0.34,0.915,0.8927,0.9434,0.5284
+DeBERTa-v3 + DeBERTa-v3-large,text,0.9737,0.0392,0.024,0.8576,recall 98%,0.07,0.8767,0.8112,0.9818,0.6052
+DeBERTa-v3 + Logistic Regression,domain,0.9183,0.0429,0.0391,0.7535,saved,0.5,0.8586,0.8993,0.8077,0.4491
+DeBERTa-v3 + Logistic Regression,domain,0.9183,0.0429,0.0391,0.7535,best accuracy,0.54,0.8575,0.9083,0.7954,0.4378
+DeBERTa-v3 + Logistic Regression,domain,0.9183,0.0429,0.0391,0.7535,precision 90%,0.39,0.8572,0.8778,0.83,0.4728
+DeBERTa-v3 + Logistic Regression,domain,0.9183,0.0429,0.0391,0.7535,precision 95%,0.61,0.8398,0.9314,0.7335,0.3938
+DeBERTa-v3 + Logistic Regression,domain,0.9183,0.0429,0.0391,0.7535,recall 95%,0.18,0.736,0.667,0.9426,0.7066
+DeBERTa-v3 + Logistic Regression,domain,0.9183,0.0429,0.0391,0.7535,recall 98%,0.13,0.6285,0.5755,0.9802,0.8516
+DeBERTa-v3 + Logistic Regression,text,0.9517,0.0517,0.0224,0.662,saved,0.5,0.8978,0.8886,0.9097,0.5118
+DeBERTa-v3 + Logistic Regression,text,0.9517,0.0517,0.0224,0.662,best accuracy,0.53,0.8985,0.9007,0.8958,0.4973
+DeBERTa-v3 + Logistic Regression,text,0.9517,0.0517,0.0224,0.662,precision 90%,0.45,0.8975,0.8727,0.9309,0.5334
+DeBERTa-v3 + Logistic Regression,text,0.9517,0.0517,0.0224,0.662,precision 95%,0.71,0.8535,0.9351,0.7598,0.4063
+DeBERTa-v3 + Logistic Regression,text,0.9517,0.0517,0.0224,0.662,recall 95%,0.41,0.8928,0.8598,0.9386,0.5458
+DeBERTa-v3 + Logistic Regression,text,0.9517,0.0517,0.0224,0.662,recall 98%,0.22,0.8415,0.7717,0.9698,0.6284
+DeBERTa-v3 + ModernBERT,domain,0.9323,0.0347,0.0353,0.8858,saved,0.5,0.8649,0.9035,0.8171,0.4522
+DeBERTa-v3 + ModernBERT,domain,0.9323,0.0347,0.0353,0.8858,best accuracy,0.53,0.8646,0.9142,0.8048,0.4402
+DeBERTa-v3 + ModernBERT,domain,0.9323,0.0347,0.0353,0.8858,precision 90%,0.42,0.8641,0.8824,0.8402,0.4761
+DeBERTa-v3 + ModernBERT,domain,0.9323,0.0347,0.0353,0.8858,precision 95%,0.62,0.8632,0.9413,0.7748,0.4115
+DeBERTa-v3 + ModernBERT,domain,0.9323,0.0347,0.0353,0.8858,recall 95%,0.12,0.7432,0.6706,0.9557,0.7125
+DeBERTa-v3 + ModernBERT,domain,0.9323,0.0347,0.0353,0.8858,recall 98%,0.09,0.6284,0.5749,0.9858,0.8575
+DeBERTa-v3 + ModernBERT,text,0.9688,0.0412,0.0191,0.8038,saved,0.5,0.91,0.9009,0.9214,0.5114
+DeBERTa-v3 + ModernBERT,text,0.9688,0.0412,0.0191,0.8038,best accuracy,0.45,0.9092,0.8914,0.9318,0.5227
+DeBERTa-v3 + ModernBERT,text,0.9688,0.0412,0.0191,0.8038,precision 90%,0.44,0.9092,0.8896,0.9343,0.5252
+DeBERTa-v3 + ModernBERT,text,0.9688,0.0412,0.0191,0.8038,precision 95%,0.85,0.8841,0.9493,0.8115,0.4275
+DeBERTa-v3 + ModernBERT,text,0.9688,0.0412,0.0191,0.8038,recall 95%,0.42,0.9069,0.8828,0.9385,0.5315
+DeBERTa-v3 + ModernBERT,text,0.9688,0.0412,0.0191,0.8038,recall 98%,0.14,0.8779,0.8154,0.9771,0.5992
+DeBERTa-v3-large + Logistic Regression,domain,0.9243,0.0617,0.0532,0.7295,saved,0.5,0.8691,0.9337,0.7946,0.4255
+DeBERTa-v3-large + Logistic Regression,domain,0.9243,0.0617,0.0532,0.7295,best accuracy,0.45,0.8704,0.9232,0.808,0.4376
+DeBERTa-v3-large + Logistic Regression,domain,0.9243,0.0617,0.0532,0.7295,precision 90%,0.36,0.8674,0.893,0.8348,0.4674
+DeBERTa-v3-large + Logistic Regression,domain,0.9243,0.0617,0.0532,0.7295,precision 95%,0.53,0.8655,0.9405,0.7803,0.4148
+DeBERTa-v3-large + Logistic Regression,domain,0.9243,0.0617,0.0532,0.7295,recall 95%,0.18,0.7321,0.6622,0.9477,0.7156
+DeBERTa-v3-large + Logistic Regression,domain,0.9243,0.0617,0.0532,0.7295,recall 98%,0.13,0.6277,0.5748,0.9811,0.8534
+DeBERTa-v3-large + Logistic Regression,text,0.9565,0.071,0.0235,0.5723,saved,0.5,0.8963,0.8999,0.8918,0.4955
+DeBERTa-v3-large + Logistic Regression,text,0.9565,0.071,0.0235,0.5723,best accuracy,0.51,0.8955,0.904,0.8849,0.4895
+DeBERTa-v3-large + Logistic Regression,text,0.9565,0.071,0.0235,0.5723,precision 90%,0.43,0.899,0.8775,0.9275,0.5285
+DeBERTa-v3-large + Logistic Regression,text,0.9565,0.071,0.0235,0.5723,precision 95%,0.62,0.8758,0.9345,0.8082,0.4324
+DeBERTa-v3-large + Logistic Regression,text,0.9565,0.071,0.0235,0.5723,recall 95%,0.39,0.8945,0.8614,0.9402,0.5457
+DeBERTa-v3-large + Logistic Regression,text,0.9565,0.071,0.0235,0.5723,recall 98%,0.23,0.8474,0.7785,0.9711,0.6237
+DeBERTa-v3-large + ModernBERT,domain,0.9349,0.0405,0.0386,0.8576,saved,0.5,0.8728,0.9335,0.8028,0.43
+DeBERTa-v3-large + ModernBERT,domain,0.9349,0.0405,0.0386,0.8576,best accuracy,0.46,0.872,0.9192,0.8157,0.4437
+DeBERTa-v3-large + ModernBERT,domain,0.9349,0.0405,0.0386,0.8576,precision 90%,0.35,0.8678,0.887,0.8431,0.4752
+DeBERTa-v3-large + ModernBERT,domain,0.9349,0.0405,0.0386,0.8576,precision 95%,0.53,0.8704,0.9392,0.792,0.4216
+DeBERTa-v3-large + ModernBERT,domain,0.9349,0.0405,0.0386,0.8576,recall 95%,0.12,0.7378,0.6646,0.96,0.7222
+DeBERTa-v3-large + ModernBERT,domain,0.9349,0.0405,0.0386,0.8576,recall 98%,0.09,0.6158,0.5663,0.9891,0.8732
+DeBERTa-v3-large + ModernBERT,text,0.9726,0.05,0.0124,0.6838,saved,0.5,0.9165,0.9151,0.9183,0.5018
+DeBERTa-v3-large + ModernBERT,text,0.9726,0.05,0.0124,0.6838,best accuracy,0.48,0.9174,0.9104,0.9258,0.5085
+DeBERTa-v3-large + ModernBERT,text,0.9726,0.05,0.0124,0.6838,precision 90%,0.43,0.9138,0.8942,0.9388,0.5249
+DeBERTa-v3-large + ModernBERT,text,0.9726,0.05,0.0124,0.6838,precision 95%,0.76,0.8935,0.9483,0.8325,0.4389
+DeBERTa-v3-large + ModernBERT,text,0.9726,0.05,0.0124,0.6838,recall 95%,0.42,0.9131,0.8911,0.9412,0.5282
+DeBERTa-v3-large + ModernBERT,text,0.9726,0.05,0.0124,0.6838,recall 98%,0.16,0.8786,0.8153,0.9791,0.6005
+Logistic Regression + ModernBERT,domain,0.9186,0.0672,0.046,0.6728,saved,0.5,0.8581,0.922,0.7823,0.4242
+Logistic Regression + ModernBERT,domain,0.9186,0.0672,0.046,0.6728,best accuracy,0.51,0.858,0.9251,0.7791,0.4211
+Logistic Regression + ModernBERT,domain,0.9186,0.0672,0.046,0.6728,precision 90%,0.4,0.8574,0.8869,0.8192,0.4618
+Logistic Regression + ModernBERT,domain,0.9186,0.0672,0.046,0.6728,precision 95%,0.53,0.8545,0.93,0.7666,0.4122
+Logistic Regression + ModernBERT,domain,0.9186,0.0672,0.046,0.6728,recall 95%,0.21,0.7268,0.6578,0.9454,0.7186
+Logistic Regression + ModernBERT,domain,0.9186,0.0672,0.046,0.6728,recall 98%,0.16,0.6368,0.581,0.9806,0.8438
+Logistic Regression + ModernBERT,text,0.9457,0.061,0.023,0.5631,saved,0.5,0.8813,0.8706,0.8957,0.5144
+Logistic Regression + ModernBERT,text,0.9457,0.061,0.023,0.5631,best accuracy,0.52,0.8812,0.8788,0.8843,0.5032
+Logistic Regression + ModernBERT,text,0.9457,0.061,0.023,0.5631,precision 90%,0.49,0.8818,0.8677,0.9011,0.5192
+Logistic Regression + ModernBERT,text,0.9457,0.061,0.023,0.5631,precision 95%,0.68,0.845,0.92,0.7557,0.4107
+Logistic Regression + ModernBERT,text,0.9457,0.061,0.023,0.5631,recall 95%,0.45,0.8822,0.8541,0.922,0.5398
+Logistic Regression + ModernBERT,text,0.9457,0.061,0.023,0.5631,recall 98%,0.29,0.8498,0.7842,0.9651,0.6153
+DeBERTa-v3 + DeBERTa-v3-large + Logistic Regression,domain,0.9297,0.0449,0.0411,0.7909,saved,0.5,0.8684,0.923,0.8038,0.4355
+DeBERTa-v3 + DeBERTa-v3-large + Logistic Regression,domain,0.9297,0.0449,0.0411,0.7909,best accuracy,0.51,0.8682,0.9263,0.8002,0.4319
+DeBERTa-v3 + DeBERTa-v3-large + Logistic Regression,domain,0.9297,0.0449,0.0411,0.7909,precision 90%,0.36,0.8644,0.8782,0.8462,0.4818
+DeBERTa-v3 + DeBERTa-v3-large + Logistic Regression,domain,0.9297,0.0449,0.0411,0.7909,precision 95%,0.56,0.8655,0.9384,0.7825,0.4169
+DeBERTa-v3 + DeBERTa-v3-large + Logistic Regression,domain,0.9297,0.0449,0.0411,0.7909,recall 95%,0.16,0.7599,0.6897,0.9449,0.685
+DeBERTa-v3 + DeBERTa-v3-large + Logistic Regression,domain,0.9297,0.0449,0.0411,0.7909,recall 98%,0.12,0.6539,0.5934,0.978,0.8241
+DeBERTa-v3 + DeBERTa-v3-large + Logistic Regression,text,0.9645,0.0591,0.0108,0.6409,saved,0.5,0.9145,0.9124,0.9171,0.5025
+DeBERTa-v3 + DeBERTa-v3-large + Logistic Regression,text,0.9645,0.0591,0.0108,0.6409,best accuracy,0.45,0.9137,0.9022,0.928,0.5143
+DeBERTa-v3 + DeBERTa-v3-large + Logistic Regression,text,0.9645,0.0591,0.0108,0.6409,precision 90%,0.38,0.9105,0.8866,0.9415,0.531
+DeBERTa-v3 + DeBERTa-v3-large + Logistic Regression,text,0.9645,0.0591,0.0108,0.6409,precision 95%,0.69,0.8896,0.9442,0.8282,0.4385
+DeBERTa-v3 + DeBERTa-v3-large + Logistic Regression,text,0.9645,0.0591,0.0108,0.6409,recall 95%,0.41,0.9124,0.8934,0.9365,0.5241
+DeBERTa-v3 + DeBERTa-v3-large + Logistic Regression,text,0.9645,0.0591,0.0108,0.6409,recall 98%,0.22,0.8742,0.8121,0.9735,0.5994
+DeBERTa-v3 + DeBERTa-v3-large + ModernBERT,domain,0.9366,0.0367,0.0369,0.8858,saved,0.5,0.8742,0.9258,0.8135,0.4394
+DeBERTa-v3 + DeBERTa-v3-large + ModernBERT,domain,0.9366,0.0367,0.0369,0.8858,best accuracy,0.45,0.8727,0.9129,0.824,0.4513
+DeBERTa-v3 + DeBERTa-v3-large + ModernBERT,domain,0.9366,0.0367,0.0369,0.8858,precision 90%,0.37,0.8681,0.8856,0.8454,0.4773
+DeBERTa-v3 + DeBERTa-v3-large + ModernBERT,domain,0.9366,0.0367,0.0369,0.8858,precision 95%,0.6,0.8678,0.9403,0.7854,0.4176
+DeBERTa-v3 + DeBERTa-v3-large + ModernBERT,domain,0.9366,0.0367,0.0369,0.8858,recall 95%,0.11,0.7393,0.6657,0.9615,0.7222
+DeBERTa-v3 + DeBERTa-v3-large + ModernBERT,domain,0.9366,0.0367,0.0369,0.8858,recall 98%,0.09,0.6621,0.599,0.9805,0.8184
+DeBERTa-v3 + DeBERTa-v3-large + ModernBERT,text,0.9735,0.0385,0.0112,0.7535,saved,0.5,0.9163,0.9098,0.9243,0.508
+DeBERTa-v3 + DeBERTa-v3-large + ModernBERT,text,0.9735,0.0385,0.0112,0.7535,best accuracy,0.44,0.9156,0.9016,0.9331,0.5175
+DeBERTa-v3 + DeBERTa-v3-large + ModernBERT,text,0.9735,0.0385,0.0112,0.7535,precision 90%,0.37,0.9137,0.891,0.9428,0.5291
+DeBERTa-v3 + DeBERTa-v3-large + ModernBERT,text,0.9735,0.0385,0.0112,0.7535,precision 95%,0.8,0.8936,0.9516,0.8294,0.4358
+DeBERTa-v3 + DeBERTa-v3-large + ModernBERT,text,0.9735,0.0385,0.0112,0.7535,recall 95%,0.39,0.9146,0.8949,0.9395,0.5249
+DeBERTa-v3 + DeBERTa-v3-large + ModernBERT,text,0.9735,0.0385,0.0112,0.7535,recall 98%,0.14,0.8803,0.817,0.9802,0.5998
+DeBERTa-v3 + Logistic Regression + ModernBERT,domain,0.9286,0.0497,0.0372,0.7295,saved,0.5,0.8668,0.9231,0.8002,0.4334
+DeBERTa-v3 + Logistic Regression + ModernBERT,domain,0.9286,0.0497,0.0372,0.7295,best accuracy,0.53,0.8644,0.9328,0.7854,0.421
+DeBERTa-v3 + Logistic Regression + ModernBERT,domain,0.9286,0.0497,0.0372,0.7295,precision 90%,0.4,0.8626,0.8794,0.8405,0.4778
+DeBERTa-v3 + Logistic Regression + ModernBERT,domain,0.9286,0.0497,0.0372,0.7295,precision 95%,0.54,0.8638,0.9346,0.7825,0.4186
+DeBERTa-v3 + Logistic Regression + ModernBERT,domain,0.9286,0.0497,0.0372,0.7295,recall 95%,0.18,0.7521,0.6816,0.9462,0.6941
+DeBERTa-v3 + Logistic Regression + ModernBERT,domain,0.9286,0.0497,0.0372,0.7295,recall 98%,0.13,0.6324,0.5777,0.984,0.8516
+DeBERTa-v3 + Logistic Regression + ModernBERT,text,0.9611,0.0605,0.0144,0.6205,saved,0.5,0.9064,0.8945,0.9214,0.515
+DeBERTa-v3 + Logistic Regression + ModernBERT,text,0.9611,0.0605,0.0144,0.6205,best accuracy,0.48,0.9062,0.8906,0.926,0.5198
+DeBERTa-v3 + Logistic Regression + ModernBERT,text,0.9611,0.0605,0.0144,0.6205,precision 90%,0.42,0.904,0.876,0.9412,0.5372
+DeBERTa-v3 + Logistic Regression + ModernBERT,text,0.9611,0.0605,0.0144,0.6205,precision 95%,0.71,0.8773,0.9401,0.806,0.4287
+DeBERTa-v3 + Logistic Regression + ModernBERT,text,0.9611,0.0605,0.0144,0.6205,recall 95%,0.46,0.9068,0.887,0.9323,0.5255
+DeBERTa-v3 + Logistic Regression + ModernBERT,text,0.9611,0.0605,0.0144,0.6205,recall 98%,0.28,0.8756,0.8178,0.9666,0.591
+DeBERTa-v3-large + Logistic Regression + ModernBERT,domain,0.9301,0.0592,0.0462,0.7178,saved,0.5,0.8685,0.9364,0.7908,0.4222
+DeBERTa-v3-large + Logistic Regression + ModernBERT,domain,0.9301,0.0592,0.0462,0.7178,best accuracy,0.47,0.8706,0.929,0.8026,0.432
+DeBERTa-v3-large + Logistic Regression + ModernBERT,domain,0.9301,0.0592,0.0462,0.7178,precision 90%,0.35,0.8665,0.8805,0.848,0.4815
+DeBERTa-v3-large + Logistic Regression + ModernBERT,domain,0.9301,0.0592,0.0462,0.7178,precision 95%,0.51,0.8678,0.9392,0.7865,0.4187
+DeBERTa-v3-large + Logistic Regression + ModernBERT,domain,0.9301,0.0592,0.0462,0.7178,recall 95%,0.18,0.7495,0.6787,0.9477,0.6982
+DeBERTa-v3-large + Logistic Regression + ModernBERT,domain,0.9301,0.0592,0.0462,0.7178,recall 98%,0.13,0.6326,0.5778,0.9848,0.8522
+DeBERTa-v3-large + Logistic Regression + ModernBERT,text,0.9644,0.0752,0.0109,0.5541,saved,0.5,0.9095,0.9043,0.916,0.5065
+DeBERTa-v3-large + Logistic Regression + ModernBERT,text,0.9644,0.0752,0.0109,0.5541,best accuracy,0.52,0.9095,0.9099,0.9089,0.4995
+DeBERTa-v3-large + Logistic Regression + ModernBERT,text,0.9644,0.0752,0.0109,0.5541,precision 90%,0.41,0.9062,0.8794,0.9414,0.5352
+DeBERTa-v3-large + Logistic Regression + ModernBERT,text,0.9644,0.0752,0.0109,0.5541,precision 95%,0.65,0.8892,0.9369,0.8345,0.4453
+DeBERTa-v3-large + Logistic Regression + ModernBERT,text,0.9644,0.0752,0.0109,0.5541,recall 95%,0.45,0.9098,0.8927,0.9315,0.5218
+DeBERTa-v3-large + Logistic Regression + ModernBERT,text,0.9644,0.0752,0.0109,0.5541,recall 98%,0.28,0.8789,0.8195,0.9718,0.5929
+DeBERTa-v3 + DeBERTa-v3-large + Logistic Regression + ModernBERT,domain,0.9334,0.0477,0.0393,0.7658,saved,0.5,0.8715,0.9293,0.8043,0.4328
+DeBERTa-v3 + DeBERTa-v3-large + Logistic Regression + ModernBERT,domain,0.9334,0.0477,0.0393,0.7658,best accuracy,0.46,0.8735,0.919,0.8191,0.4456
+DeBERTa-v3 + DeBERTa-v3-large + Logistic Regression + ModernBERT,domain,0.9334,0.0477,0.0393,0.7658,precision 90%,0.36,0.8672,0.8802,0.8502,0.4829
+DeBERTa-v3 + DeBERTa-v3-large + Logistic Regression + ModernBERT,domain,0.9334,0.0477,0.0393,0.7658,precision 95%,0.56,0.8686,0.9427,0.7849,0.4163
+DeBERTa-v3 + DeBERTa-v3-large + Logistic Regression + ModernBERT,domain,0.9334,0.0477,0.0393,0.7658,recall 95%,0.16,0.7542,0.6823,0.9515,0.6973
+DeBERTa-v3 + DeBERTa-v3-large + Logistic Regression + ModernBERT,domain,0.9334,0.0477,0.0393,0.7658,recall 98%,0.12,0.6445,0.5861,0.9829,0.8385
+DeBERTa-v3 + DeBERTa-v3-large + Logistic Regression + ModernBERT,text,0.9679,0.0617,0.0094,0.6106,saved,0.5,0.9148,0.9084,0.9228,0.5079
+DeBERTa-v3 + DeBERTa-v3-large + Logistic Regression + ModernBERT,text,0.9679,0.0617,0.0094,0.6106,best accuracy,0.42,0.9108,0.8892,0.9385,0.5277
+DeBERTa-v3 + DeBERTa-v3-large + Logistic Regression + ModernBERT,text,0.9679,0.0617,0.0094,0.6106,precision 90%,0.38,0.9085,0.8791,0.9472,0.5388
+DeBERTa-v3 + DeBERTa-v3-large + Logistic Regression + ModernBERT,text,0.9679,0.0617,0.0094,0.6106,precision 95%,0.69,0.8982,0.9418,0.8488,0.4506
+DeBERTa-v3 + DeBERTa-v3-large + Logistic Regression + ModernBERT,text,0.9679,0.0617,0.0094,0.6106,recall 95%,0.44,0.9122,0.8941,0.9351,0.5229
+DeBERTa-v3 + DeBERTa-v3-large + Logistic Regression + ModernBERT,text,0.9679,0.0617,0.0094,0.6106,recall 98%,0.24,0.8819,0.8221,0.9748,0.5928

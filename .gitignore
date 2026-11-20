@@ -25,3 +25,14 @@ __pycache__/
 # Local archive of earlier runs, notebooks and script versions (kept on this PC, not on GitHub)
 archive/
 training_progress.log
+reports/
+
+# Evaluation: tables and figures are kept; the re-created splits (export_split.py) and the large per-row
+# tables are rebuilt by the evaluation scripts
+!evaluation/results/**/*.csv
+evaluation/results/**/*robustness_rows.csv
+evaluation/data/*.pkl
+
+# Lists the school's admins change on the dashboard (the shipped list is policy/allowlist_preloaded.txt)
+policy/allowlist.txt
+policy/blocklist.txt

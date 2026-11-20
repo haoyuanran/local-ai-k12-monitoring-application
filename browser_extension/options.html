@@ -90,9 +90,17 @@
   <section class="card">
     <h2>Server</h2>
     <div class="status"><span id="dot" class="dot"></span><span id="serverText">Checking the server...</span></div>
-    <div id="serverHelp" class="info" hidden>Start <b>K-12 Filter Server.exe</b> in the project folder, wait for
-      "ready on http://127.0.0.1:8765", then click Refresh.</div>
-    <div class="actions"><button id="refresh">Refresh</button></div>
+    <div id="serverHelp" class="info" hidden>Start <b>K-12 Filter Server.exe</b> in the project folder (or the school's
+      server), wait for "ready on ...", check the address below, then click Refresh.</div>
+    <div class="row"><span>Server address <span class="muted">(this PC: http://127.0.0.1:8765; a school server:
+        its network address, e.g. http://192.168.1.20:8765)</span></span>
+      <input type="text" id="serverUrl" style="width:260px"></div>
+    <div class="row"><span>Device key <span class="muted">(only if the server was started with --client-key)</span></span>
+      <input type="password" id="clientKey" style="width:200px" autocomplete="off"></div>
+    <div class="row"><span>This device's id <span class="muted">(shown on reports and unblock requests)</span></span>
+      <span id="deviceId" class="muted"></span></div>
+    <div class="actions"><button id="refresh">Refresh</button>
+      <a id="adminLink" href="#" target="_blank" rel="noopener">Open the admin dashboard</a></div>
   </section>
 
   <section class="card dim" id="modelsCard">
@@ -113,45 +121,49 @@
         <div id="textInfo" class="info"></div>
       </div>
     </div>
-    <div id="mixNote" class="note" hidden>Qwen 2.5 7B (about 5.5 GB) and a fine-tuned transformer together nearly fill
+    <div id="mixNote" class="note" hidden>An LLM as the main model and a fine-tuned transformer together nearly fill
       the 8 GB GPU. If the GPU runs out of memory, Windows moves part of them into normal RAM and checks get much slower.</div>
     <div class="actions">
       <button id="apply" class="primary" disabled>Load these models</button>
       <button id="best">Best models</button>
       <span id="applyMsg" class="msg muted"></span>
     </div>
-    <div class="info">Loading takes from a few seconds (classical models) to about a minute (Qwen). Pages aren't
+    <div class="info">Loading takes from a few seconds (classical models) to about a minute (LLMs). Pages aren't
       checked while models load. Results cached by the server are cleared after a switch.</div>
   </section>
 
   <section class="card dim">
-    <h2>Second opinion from Qwen</h2>
-    <p class="muted" style="margin:0 0 10px">When the main model's P(blocked) for a piece of text (or the domain)
-      falls inside the range below, Qwen 2.5 7B checks it and Qwen's answer decides it. The range doesn't have to be
-      centred: for example 0.00&ndash;0.50 double-checks everything the main model allows.</p>
-    <div id="qwenMissing" class="note" hidden>No saved run has Qwen 2.5 7B, so this can't be used.</div>
-    <div class="row"><span>Ask Qwen about unsure <b>page text</b></span><input type="checkbox" id="qwenText"></div>
-    <div class="row"><span>Ask Qwen about an unsure <b>domain</b> <span class="muted">(Qwen got 59% of domains right in testing)</span></span>
-      <input type="checkbox" id="qwenDomain"></div>
-    <div class="row"><span>Ask Qwen when P(blocked) is from</span>
-      <span class="band-inputs"><input type="number" id="qwenLow" min="0" max="1" step="0.01"> to
-        <input type="number" id="qwenHigh" min="0" max="1" step="0.01"></span></div>
-    <div class="band">
-      <div class="band-fill" id="bandFill"></div>
-      <input type="range" id="qwenLowRange" min="0" max="1" step="0.01" aria-label="Lower bound">
-      <input type="range" id="qwenHighRange" min="0" max="1" step="0.01" aria-label="Upper bound">
+    <h2>LLM review of flagged text</h2>
+    <p class="muted" style="margin:0 0 10px">The server can let a small local LLM (Gemma 4 E2B, about 2.6 GB of GPU
+      memory) take a second look at pieces of page text; its answer decides them. By default it reviews every piece
+      the text model flags. In testing it cut wrong blocks (10% to 7%) but missed more blocked text (7.5% to 16.6%), so it is off unless the server starts with it. Pieces the text model allows are not reviewed.
+      Start the server with <code>--reviewer google/gemma-4-E2B-it</code> to use it.</p>
+    <div id="reviewMissing" class="note" hidden>The server was started without a reviewer, so this has no effect.</div>
+    <div class="row"><span>What the LLM reviews</span>
+      <select id="reviewMode" style="width:auto">
+        <option value="flags">Every flagged piece (recommended)</option>
+        <option value="band">Only pieces in a P(blocked) range</option>
+        <option value="off">Nothing (text model only)</option>
+      </select></div>
+    <div id="bandBox">
+      <div class="row"><span>Review when P(blocked) is from</span>
+        <span class="band-inputs"><input type="number" id="reviewLow" min="0" max="1" step="0.01"> to
+          <input type="number" id="reviewHigh" min="0" max="1" step="0.01"></span></div>
+      <div class="band">
+        <div class="band-fill" id="bandFill"></div>
+        <input type="range" id="reviewLowRange" min="0" max="1" step="0.01" aria-label="Lower bound">
+        <input type="range" id="reviewHighRange" min="0" max="1" step="0.01" aria-label="Upper bound">
+      </div>
+      <div class="band-scale"><span>0.00 sure it's fine</span><span>0.50</span><span>1.00 sure it's blocked</span></div>
+      <div class="presets">
+        <button data-band="0.12,1">High recall 0.12&ndash;1.00</button>
+        <button data-band="0.12,0.95">Unsure 0.12&ndash;0.95</button>
+        <button data-band="0.50,0.95">0.50&ndash;0.95</button>
+        <button data-band="0,1">Everything</button>
+      </div>
+      <div class="info" id="reviewHint"></div>
     </div>
-    <div class="band-scale"><span>0.00 sure it's fine</span><span>0.50</span><span>1.00 sure it's blocked</span></div>
-    <div class="presets">
-      <button data-band="0.40,0.60">Narrow 0.40&ndash;0.60</button>
-      <button data-band="0.20,0.80">Wide 0.20&ndash;0.80</button>
-      <button data-band="0,0.50">Everything allowed</button>
-      <button data-band="0.50,1">Everything blocked</button>
-      <button data-band="0,1">Everything</button>
-    </div>
-    <div class="info" id="qwenHint"></div>
-    <div class="info">The first question loads Qwen (about 30 seconds, about 5.5 GB of GPU memory). Every question
-      to Qwen adds time, so a wider range makes pages slower. Ignored when Qwen is already the main model.</div>
+    <div class="info">Every review adds about 0.2 seconds per piece, so a wider range makes pages slower.</div>
   </section>
 
   <section class="card dim">
@@ -166,7 +178,11 @@
         <option value="main">Main domain (recommended)</option>
         <option value="full">Full address</option>
       </select></div>
+    <div class="row"><span>Block look-alikes of well-known sites <span class="muted">(g00gle.com, paypal-login.com)</span></span>
+      <input type="checkbox" id="lookalikeCheck"></div>
     <div class="row"><span>Check the page text</span><input type="checkbox" id="checkText"></div>
+    <div class="row"><span>Undo spelling tricks before checking text <span class="muted">(g4mbl1ng, s.e.x, mIxEd CaSe)</span></span>
+      <input type="checkbox" id="normalizeText"></div>
     <div class="row"><span>Blocked pieces needed to block a page</span><input type="number" id="minBlocked" min="1" max="20"></div>
     <div class="row"><span>Characters per piece of text</span><input type="number" id="chunkSize" min="300" max="1500" step="100"></div>
     <div class="row"><span>Most pieces checked per page</span><input type="number" id="maxChunks" min="5" max="200" step="5"></div>
@@ -175,9 +191,11 @@
   </section>
 
   <section class="card dim">
-    <h2>Always allowed sites</h2>
+    <h2>Always allowed on this device (testing)</h2>
+    <p class="muted" style="margin:0 0 8px">For testing only. School-wide allow and block lists are kept on the server
+      and changed on the admin dashboard; students ask for a site with "Request unblock" on the block notice.</p>
     <ul id="allowList" class="allow"></ul>
-    <div id="allowEmpty" class="muted">No sites yet. Use "Always allow this site" on a block notice to add one.</div>
+    <div id="allowEmpty" class="muted">No sites yet. Use "Allow on this device (testing)" on a block notice to add one.</div>
     <div class="actions"><button id="clearAllow">Clear all</button></div>
   </section>
 </main>

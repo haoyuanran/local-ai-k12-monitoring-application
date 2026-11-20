@@ -1,12 +1,16 @@
-// K-12 Filter control panel: choose the server's models, the Qwen second opinion and the check settings.
-// The models are switched on the local server (POST /models); the other settings are stored in the extension.
-const SERVER = 'http://127.0.0.1:8765';
+// K-12 Filter control panel: the server's address, its models, the LLM review and the check settings.
+// The models are switched on the server (POST /models); the other settings are stored in the extension.
 const DEFAULTS = {
-  enabled: true, checkDomain: true, domainMode: 'main', checkText: true, minBlocked: 1, chunkSize: 1000, maxChunks: 50,
-  qwenText: false, qwenDomain: false, qwenLow: 0.2, qwenHigh: 0.8, allowlist: [],
+  enabled: true, serverUrl: 'http://127.0.0.1:8765', clientKey: '',
+  checkDomain: true, domainMode: 'main', lookalikeCheck: true, checkText: true, normalizeText: true,
+  minBlocked: 1, chunkSize: 1000, maxChunks: 50, reviewMode: 'flags', reviewLow: 0.12, reviewHigh: 0.95, allowlist: [],
 };
+const CHECKS = ['enabled', 'checkDomain', 'lookalikeCheck', 'checkText', 'normalizeText'];
 const $ = (id) => document.getElementById(id);
+let SERVER = DEFAULTS.serverUrl;
+let KEY = '';
 let models = null;   // the server's GET /models answer
+const headers = (json) => ({ ...(json ? { 'Content-Type': 'application/json' } : {}), ...(KEY ? { 'X-Filter-Key': KEY } : {}) });
 
 function setStatus(state, text) {
   $('dot').className = 'dot ' + state;
@@ -28,8 +32,7 @@ function fillSelect(select, options, currentId) {
     const og = document.createElement('optgroup');
     og.label = run.split('/').pop() + (run.includes('/') ? `  (${run.split('/')[0]})` : '');
     for (const o of shown.filter((x) => x.run === run)) {
-      const opt = new Option(o.name + (o.id === currentId ? '  (loaded)' : ''), o.id);
-      og.append(opt);
+      og.append(new Option(o.name + (o.id === currentId ? '  (loaded)' : ''), o.id));
     }
     select.append(og);
   }
@@ -61,26 +64,28 @@ function render() {
   sel.value = keep && [...sel.options].some((o) => o.value === keep) ? keep : (groups[0] || '*');
   fillSelect($('domainModel'), models.domain, models.current.domain.id);
   fillSelect($('textModel'), models.text, models.current.text.id);
-  $('qwenMissing').hidden = Boolean(models.qwen && models.qwen.text);
+  $('reviewMissing').hidden = Boolean(models.reviewer);
   updateButtons();
 }
 
 async function refresh() {
   setStatus('', 'Checking the server...');
   try {
-    const response = await fetch(SERVER + '/models');
+    const response = await fetch(SERVER + '/models', { headers: headers(false) });
+    if (!response.ok) throw new Error(response.status === 401 ? 'wrong or missing device key' : response.statusText);
     models = await response.json();
     if (models.loading) {
       setStatus('busy', `Loading ${models.loading}...`);
       setTimeout(refresh, 3000);
     } else {
-      setStatus('ok', `Server running · domain: ${models.current.domain.label} · text: ${models.current.text.label}`);
+      setStatus('ok', `Server running · domain: ${models.current.domain.label} · text: ${models.current.text.label}`
+        + ` · reviewer: ${models.reviewer || 'none'}`);
     }
     $('modelsCard').hidden = false;
     render();
   } catch (err) {
     models = null;
-    setStatus('bad', 'The filter server is not running.');
+    setStatus('bad', `Can't reach the filter server at ${SERVER} (${err.message}).`);
     $('modelsCard').hidden = true;
   }
 }
@@ -93,9 +98,7 @@ async function apply() {
   $('applyMsg').textContent = 'Loading the models...';
   setStatus('busy', 'Loading the models...');
   try {
-    const response = await fetch(SERVER + '/models', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
-    });
+    const response = await fetch(SERVER + '/models', { method: 'POST', headers: headers(true), body: JSON.stringify(body) });
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || response.statusText);
     $('applyMsg').className = 'msg ok';
@@ -108,9 +111,9 @@ async function apply() {
   await refresh();
 }
 
-// The models the server picks by default: DeBERTa-v3-large, then DeBERTa-v3, ModernBERT, Logistic Regression
+// The models the server picks by default: DeBERTa-v3 (fits next to the LLM reviewer), then the others
 function best() {
-  const order = ['DeBERTa-v3-large', 'DeBERTa-v3', 'ModernBERT', 'Logistic Regression'];
+  const order = ['DeBERTa-v3', 'DeBERTa-v3-large', 'ModernBERT', 'Logistic Regression'];
   $('group').value = '*';
   render();
   for (const kind of ['domain', 'text']) {
@@ -120,29 +123,29 @@ function best() {
   updateButtons();
 }
 
-// The Qwen range: two number boxes and two sliders on one track, kept in step; low is never above high
+// The review range: two number boxes and two sliders on one track, kept in step; low is never above high
 const clamp01 = (x) => Math.min(1, Math.max(0, Math.round(x * 100) / 100));
 
 function showBand(low, high) {
-  $('qwenLow').value = low.toFixed(2);
-  $('qwenHigh').value = high.toFixed(2);
-  $('qwenLowRange').value = low;
-  $('qwenHighRange').value = high;
+  $('reviewLow').value = low.toFixed(2);
+  $('reviewHigh').value = high.toFixed(2);
+  $('reviewLowRange').value = low;
+  $('reviewHighRange').value = high;
   $('bandFill').style.left = `${low * 100}%`;
   $('bandFill').style.width = `${(high - low) * 100}%`;
-  $('qwenHint').textContent = low === high
-    ? `Qwen is only asked when P(blocked) is exactly ${low.toFixed(2)}, so practically never.`
-    : `Qwen is asked when the main model's P(blocked) is from ${low.toFixed(2)} to ${high.toFixed(2)}.`
-      + (low === 0 && high === 1 ? ' That is every piece: Qwen decides everything.' : '');
+  $('reviewHint').textContent = `The LLM reviews pieces whose P(blocked) is from ${low.toFixed(2)} to ${high.toFixed(2)}.`
+    + (high < 1 ? ` Pieces above ${high.toFixed(2)} stay blocked without a review.` : '');
 }
 
 function setBand(low, high, moved) {
-  low = clamp01(Number.isFinite(low) ? low : DEFAULTS.qwenLow);
-  high = clamp01(Number.isFinite(high) ? high : DEFAULTS.qwenHigh);
+  low = clamp01(Number.isFinite(low) ? low : DEFAULTS.reviewLow);
+  high = clamp01(Number.isFinite(high) ? high : DEFAULTS.reviewHigh);
   if (low > high) { if (moved === 'low') high = low; else low = high; }   // push the other bound along
   showBand(low, high);
-  chrome.storage.local.set({ qwenLow: low, qwenHigh: high });
+  chrome.storage.local.set({ reviewLow: low, reviewHigh: high });
 }
+
+function showMode(mode) { $('bandBox').hidden = mode !== 'band'; }
 
 function renderAllowList(list) {
   $('allowList').textContent = '';
@@ -174,15 +177,23 @@ function showPower(on) {
 
 async function loadSettings() {
   const settings = { ...DEFAULTS, ...(await chrome.storage.local.get(Object.keys(DEFAULTS))) };
-  for (const key of ['enabled', 'checkDomain', 'checkText', 'qwenText', 'qwenDomain']) $(key).checked = settings[key];
+  for (const key of CHECKS) $(key).checked = settings[key];
   showPower(settings.enabled);
-  for (const key of ['minBlocked', 'chunkSize', 'maxChunks', 'domainMode']) $(key).value = settings[key];
-  showBand(settings.qwenLow, settings.qwenHigh);
+  for (const key of ['minBlocked', 'chunkSize', 'maxChunks', 'domainMode', 'reviewMode', 'serverUrl', 'clientKey']) {
+    $(key).value = settings[key];
+  }
+  SERVER = settings.serverUrl.replace(/\/+$/, '');
+  KEY = settings.clientKey;
+  $('adminLink').href = SERVER + '/admin';
+  const { deviceId = '' } = await chrome.storage.local.get('deviceId');
+  $('deviceId').textContent = deviceId || '(set when the first page is checked)';
+  showBand(settings.reviewLow, settings.reviewHigh);
+  showMode(settings.reviewMode);
   renderAllowList(settings.allowlist);
 }
 
 function watchSettings() {
-  for (const key of ['enabled', 'checkDomain', 'checkText', 'qwenText', 'qwenDomain']) {
+  for (const key of CHECKS) {
     $(key).addEventListener('change', () => chrome.storage.local.set({ [key]: $(key).checked }));
   }
   // the popup or the shortcut can switch the filter while this tab is open
@@ -191,6 +202,17 @@ function watchSettings() {
   });
   $('enabled').addEventListener('change', () => showPower($('enabled').checked));
   $('domainMode').addEventListener('change', () => chrome.storage.local.set({ domainMode: $('domainMode').value }));
+  $('reviewMode').addEventListener('change', () => {
+    chrome.storage.local.set({ reviewMode: $('reviewMode').value });
+    showMode($('reviewMode').value);
+  });
+  for (const key of ['serverUrl', 'clientKey']) {
+    $(key).addEventListener('change', async () => {
+      await chrome.storage.local.set({ [key]: $(key).value.trim() || DEFAULTS[key] });
+      await loadSettings();
+      refresh();
+    });
+  }
   for (const key of ['minBlocked', 'chunkSize', 'maxChunks']) {
     $(key).addEventListener('change', () => {
       const el = $(key);
@@ -199,16 +221,16 @@ function watchSettings() {
       chrome.storage.local.set({ [key]: value });
     });
   }
-  const band = () => [Number($('qwenLow').value), Number($('qwenHigh').value)];
-  $('qwenLow').addEventListener('change', () => setBand(...band(), 'low'));
-  $('qwenHigh').addEventListener('change', () => setBand(...band(), 'high'));
-  $('qwenLowRange').addEventListener('input', () => setBand(Number($('qwenLowRange').value), band()[1], 'low'));
-  $('qwenHighRange').addEventListener('input', () => setBand(band()[0], Number($('qwenHighRange').value), 'high'));
+  const band = () => [Number($('reviewLow').value), Number($('reviewHigh').value)];
+  $('reviewLow').addEventListener('change', () => setBand(...band(), 'low'));
+  $('reviewHigh').addEventListener('change', () => setBand(...band(), 'high'));
+  $('reviewLowRange').addEventListener('input', () => setBand(Number($('reviewLowRange').value), band()[1], 'low'));
+  $('reviewHighRange').addEventListener('input', () => setBand(band()[0], Number($('reviewHighRange').value), 'high'));
   for (const b of document.querySelectorAll('[data-band]')) {
     b.addEventListener('click', () => { const [lo, hi] = b.dataset.band.split(',').map(Number); setBand(lo, hi); });
   }
   $('resetSettings').addEventListener('click', async () => {
-    const { allowlist, ...rest } = DEFAULTS;
+    const { allowlist, serverUrl, clientKey, ...rest } = DEFAULTS;
     await chrome.storage.local.set(rest);
     loadSettings();
   });
@@ -225,5 +247,4 @@ $('group').addEventListener('change', () => { render(); });
 $('domainModel').addEventListener('change', updateButtons);
 $('textModel').addEventListener('change', updateButtons);
 watchSettings();
-loadSettings();
-refresh();
+loadSettings().then(refresh);

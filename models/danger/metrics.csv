@@ -1,0 +1,13 @@
+type,threshold,test_positives,precision,recall,flagged
+self_harm,0.5,85,0.3348,0.8706,221
+self_harm,0.7,85,0.3876,0.8118,178
+self_harm,0.9,85,0.4507,0.7529,142
+threat,0.5,612,0.4507,0.6422,872
+threat,0.7,612,0.5102,0.5719,686
+threat,0.9,612,0.6079,0.4281,431
+drugs_weapons,0.5,610,0.5728,0.8967,955
+drugs_weapons,0.7,610,0.6497,0.8574,805
+drugs_weapons,0.9,610,0.7234,0.7803,658
+child_safety,0.5,64,0.376,0.7344,125
+child_safety,0.7,64,0.4211,0.625,95
+child_safety,0.9,64,0.5,0.5312,68

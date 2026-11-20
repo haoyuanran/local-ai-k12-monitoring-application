@@ -1,0 +1,55 @@
+model,mode,test,variant,label,n,blocked_share
+DeBERTa-v3,full address,school hosts,depth 0,0,72,0.0
+DeBERTa-v3,full address,school hosts,depth 1,0,52,0.4038
+DeBERTa-v3,full address,subdomain,bare,0,600,0.03
+DeBERTa-v3,full address,subdomain,bare,1,600,0.5883
+DeBERTa-v3,full address,subdomain,with subdomain,0,600,0.8717
+DeBERTa-v3,full address,subdomain,with subdomain,1,600,0.9917
+DeBERTa-v3,full address,unseen blocked by depth,depth 0,1,1500,0.5653
+DeBERTa-v3,full address,unseen blocked by depth,depth 1,1,1500,0.9933
+DeBERTa-v3,full address,unseen blocked by depth,depth 2,1,1500,0.994
+DeBERTa-v3,main domain,school hosts,depth 0,0,72,0.0
+DeBERTa-v3,main domain,school hosts,depth 1,0,52,0.0
+DeBERTa-v3,main domain,subdomain,bare,0,600,0.03
+DeBERTa-v3,main domain,subdomain,bare,1,600,0.59
+DeBERTa-v3,main domain,subdomain,with subdomain,0,600,0.0333
+DeBERTa-v3,main domain,subdomain,with subdomain,1,600,0.9917
+DeBERTa-v3,main domain,unseen blocked by depth,depth 0,1,1500,0.5653
+DeBERTa-v3,main domain,unseen blocked by depth,depth 1,1,1500,0.9933
+DeBERTa-v3,main domain,unseen blocked by depth,depth 2,1,1500,0.9867
+ModernBERT,full address,school hosts,depth 0,0,72,0.0
+ModernBERT,full address,school hosts,depth 1,0,52,0.5577
+ModernBERT,full address,subdomain,bare,0,600,0.0433
+ModernBERT,full address,subdomain,bare,1,600,0.5517
+ModernBERT,full address,subdomain,with subdomain,0,600,0.9117
+ModernBERT,full address,subdomain,with subdomain,1,600,0.9867
+ModernBERT,full address,unseen blocked by depth,depth 0,1,1500,0.542
+ModernBERT,full address,unseen blocked by depth,depth 1,1,1500,0.996
+ModernBERT,full address,unseen blocked by depth,depth 2,1,1500,0.9987
+ModernBERT,main domain,school hosts,depth 0,0,72,0.0
+ModernBERT,main domain,school hosts,depth 1,0,52,0.0
+ModernBERT,main domain,subdomain,bare,0,600,0.0433
+ModernBERT,main domain,subdomain,bare,1,600,0.5517
+ModernBERT,main domain,subdomain,with subdomain,0,600,0.0467
+ModernBERT,main domain,subdomain,with subdomain,1,600,0.9867
+ModernBERT,main domain,unseen blocked by depth,depth 0,1,1500,0.5427
+ModernBERT,main domain,unseen blocked by depth,depth 1,1,1500,0.996
+ModernBERT,main domain,unseen blocked by depth,depth 2,1,1500,0.9913
+Logistic Regression,full address,school hosts,depth 0,0,72,0.0139
+Logistic Regression,full address,school hosts,depth 1,0,52,0.0385
+Logistic Regression,full address,subdomain,bare,0,600,0.0583
+Logistic Regression,full address,subdomain,bare,1,600,0.4517
+Logistic Regression,full address,subdomain,with subdomain,0,600,0.125
+Logistic Regression,full address,subdomain,with subdomain,1,600,0.5033
+Logistic Regression,full address,unseen blocked by depth,depth 0,1,1500,0.452
+Logistic Regression,full address,unseen blocked by depth,depth 1,1,1500,0.924
+Logistic Regression,full address,unseen blocked by depth,depth 2,1,1500,0.5193
+Logistic Regression,main domain,school hosts,depth 0,0,72,0.0139
+Logistic Regression,main domain,school hosts,depth 1,0,52,0.0
+Logistic Regression,main domain,subdomain,bare,0,600,0.0583
+Logistic Regression,main domain,subdomain,bare,1,600,0.4517
+Logistic Regression,main domain,subdomain,with subdomain,0,600,0.0583
+Logistic Regression,main domain,subdomain,with subdomain,1,600,0.5033
+Logistic Regression,main domain,unseen blocked by depth,depth 0,1,1500,0.452
+Logistic Regression,main domain,unseen blocked by depth,depth 1,1,1500,0.924
+Logistic Regression,main domain,unseen blocked by depth,depth 2,1,1500,0.518

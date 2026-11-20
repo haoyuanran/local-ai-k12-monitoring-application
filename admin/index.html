@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>K-12 Filter Admin</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#1d2330; --muted:#647086; --line:#dde1e8; --accent:#2f5bd3;
+          --danger:#c0392b; --ok:#1e8449; --warn:#b9770e; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#14171c; --card:#1d2128; --ink:#e7eaf0; --muted:#98a2b3; --line:#2e343e; --accent:#7d9cf0;
+            --danger:#ef7a6d; --ok:#5fcf8c; --warn:#f0b45a; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--ink); }
+  header { display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between;
+           padding:14px 20px; border-bottom:1px solid var(--line); background:var(--card); }
+  h1 { font-size:18px; margin:0; }
+  .muted { color:var(--muted); font-size:13px; }
+  main { max-width:1100px; margin:0 auto; padding:20px 16px 60px; }
+  nav button { margin-right:6px; }
+  button { font:inherit; border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:6px;
+           padding:5px 12px; cursor:pointer; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  button.active { border-color:var(--accent); color:var(--accent); font-weight:600; }
+  button.bad { color:var(--danger); }
+  input[type=text], input[type=password] { font:inherit; padding:5px 8px; border:1px solid var(--line); border-radius:6px;
+           background:var(--bg); color:var(--ink); min-width:220px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:14px 16px; margin:12px 0; }
+  .row { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:baseline; justify-content:space-between; }
+  .tag { display:inline-block; font-size:12px; padding:1px 8px; border-radius:10px; border:1px solid currentColor; margin-right:4px; }
+  .tag.danger { color:var(--danger); } .tag.ok { color:var(--ok); } .tag.warn { color:var(--warn); }
+  .piece { font-size:13px; border-left:3px solid var(--line); padding:4px 10px; margin:6px 0; color:var(--muted); white-space:pre-wrap; word-break:break-word; }
+  iframe { width:100%; height:480px; border:1px solid var(--line); border-radius:6px; background:#fff; margin-top:8px; }
+  .url { word-break:break-all; }
+  ul.list { columns: 3 220px; padding-left:18px; font-size:13px; }
+  .empty { color:var(--muted); padding:20px 0; }
+  #login { max-width:420px; margin:60px auto; }
+</style>
+</head>
+<body>
+<header>
+  <div><h1>K-12 Filter Admin</h1><div class="muted" id="serverInfo">School server dashboard</div></div>
+  <nav id="tabs" hidden>
+    <button data-tab="reports" class="active">Danger reports</button>
+    <button data-tab="requests">Unblock requests</button>
+    <button data-tab="lists">Allow and block lists</button>
+    <button id="logout">Lock</button>
+  </nav>
+</header>
+<main>
+  <div id="login" class="card">
+    <p><strong>Admin key</strong></p>
+    <p class="muted">The key is printed in the server window when it starts. It is kept only for this browser tab.</p>
+    <form id="loginForm"><input type="password" id="key" autocomplete="off"> <button class="primary">Open</button></form>
+    <p class="muted" id="loginError"></p>
+  </div>
+  <section id="reports" hidden></section>
+  <section id="requests" hidden></section>
+  <section id="lists" hidden></section>
+</main>
+<script>
+const LABELS = { self_harm: 'Self-harm or suicide', threat: 'Threat or violent intent',
+                 drugs_weapons: 'Drugs or weapons', child_safety: 'Sexual content involving minors' };
+let key = '';
+try { key = sessionStorage.getItem('adminKey') || ''; } catch (e) {}
+let data = null, tab = 'reports';
+
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+async function api(path, body) {
+  const res = await fetch('/admin/api/' + path, { method: body ? 'POST' : 'GET',
+    headers: { 'X-Admin-Key': key, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+  if (res.status === 401) { lock('Wrong admin key.'); throw new Error('unauthorized'); }
+  if (!res.ok) throw new Error((await res.json()).error || res.statusText);
+  return path.endsWith('/html') ? res.text() : res.json();
+}
+function lock(msg) {
+  key = ''; try { sessionStorage.removeItem('adminKey'); } catch (e) {}
+  document.getElementById('login').hidden = false; document.getElementById('tabs').hidden = true;
+  for (const s of ['reports', 'requests', 'lists']) document.getElementById(s).hidden = true;
+  document.getElementById('loginError').textContent = msg || '';
+}
+async function refresh() {
+  data = await api('summary');
+  document.getElementById('login').hidden = true; document.getElementById('tabs').hidden = false;
+  document.getElementById('serverInfo').textContent =
+    `Domain: ${data.models.domain} | Text: ${data.models.text} | Reviewer: ${data.reviewer || 'off'} | ` +
+    `Reports: ${data.reports_on ? 'on, kept ' + data.retention_days + ' days' : 'off'}`;
+  render();
+}
+function show(name) {
+  tab = name;
+  for (const b of document.querySelectorAll('#tabs button[data-tab]')) b.classList.toggle('active', b.dataset.tab === name);
+  for (const s of ['reports', 'requests', 'lists']) document.getElementById(s).hidden = s !== name;
+}
+function render() {
+  // Danger reports
+  const rep = document.getElementById('reports');
+  rep.innerHTML = (data.reports_on ? '' : '<div class="card muted">Reports are off on this server (start it with --reports to store them).</div>') +
+    (data.reports.length ? '' : '<div class="empty">No danger reports.</div>') +
+    data.reports.map(r => `<div class="card" data-id="${esc(r.id)}">
+      <div class="row"><div>${r.types.map(t => `<span class="tag danger">${esc(LABELS[t] || t)}</span>`).join('')}
+        <span class="tag ${r.status === 'new' ? 'warn' : 'ok'}">${esc(r.status)}</span></div>
+        <div class="muted">${esc(r.time)}${r.device ? ' | device ' + esc(r.device) : ''}</div></div>
+      <p><strong>${esc(r.title || '(no title)')}</strong><br><span class="url muted">${esc(r.url)}</span></p>
+      ${r.pieces.map(p => `<div class="piece">${esc(p.text)}</div>`).join('')}
+      <div><button data-act="page" ${r.has_html ? '' : 'disabled'}>${r.has_html ? 'Show saved page' : 'No saved page'}</button>
+        <button data-act="${r.status === 'new' ? 'seen' : 'new'}">Mark ${r.status === 'new' ? 'seen' : 'new'}</button>
+        <button data-act="delete" class="bad">Delete</button></div>
+      <div class="frame"></div></div>`).join('');
+  // Unblock requests
+  const req = document.getElementById('requests');
+  req.innerHTML = (data.requests.length ? '' : '<div class="empty">No unblock requests.</div>') +
+    data.requests.map(r => `<div class="card" data-id="${esc(r.id)}">
+      <div class="row"><div><strong>${esc(r.host)}</strong>
+        <span class="tag ${r.status === 'open' ? 'warn' : r.status === 'approved' ? 'ok' : 'danger'}">${esc(r.status)}</span></div>
+        <div class="muted">${esc(r.time)}${r.device ? ' | device ' + esc(r.device) : ''}</div></div>
+      <p class="url muted">${esc(r.url)}</p>
+      ${r.reason ? `<p>Reason given: ${esc(r.reason)}</p>` : ''}
+      ${r.blocked_because.length ? `<p class="muted">Blocked because: ${r.blocked_because.map(esc).join('; ')}</p>` : ''}
+      ${r.status === 'open' ? `<button data-act="approve" class="primary">Approve (allow ${esc(r.host)})</button>
+        <button data-act="decline">Decline</button>` : ''}</div>`).join('');
+  // Lists
+  const lists = document.getElementById('lists');
+  const block = (name, title, note) => `<div class="card"><p><strong>${title}</strong> <span class="muted">${note}</span></p>
+      <form data-list="${name}"><input type="text" placeholder="example.org" required> <button class="primary">Add</button></form>
+      ${data.lists[name].length ? `<ul class="list">${data.lists[name].map(h =>
+        `<li>${esc(h)} <button data-remove="${esc(h)}" data-list="${name}" class="bad" style="padding:0 6px">x</button></li>`).join('')}</ul>`
+        : '<p class="muted">Empty.</p>'}</div>`;
+  lists.innerHTML = block('block', 'Blocklist', 'always blocked, with all subdomains') +
+    block('allow', 'Allowlist', 'added by admins; skips the domain check (page text is still checked)') +
+    `<div class="card"><p><strong>Preloaded educational allowlist</strong> <span class="muted">${data.lists.preloaded.length} sites, from policy/allowlist_preloaded.txt</span></p>
+      <ul class="list">${data.lists.preloaded.map(h => `<li>${esc(h)}</li>`).join('')}</ul></div>`;
+  show(tab);
+}
+
+document.getElementById('loginForm').addEventListener('submit', async e => {
+  e.preventDefault(); key = document.getElementById('key').value.trim();
+  try { sessionStorage.setItem('adminKey', key); } catch (err) {}
+  try { await refresh(); } catch (err) { if (err.message !== 'unauthorized') lock(err.message); }
+});
+document.getElementById('logout').addEventListener('click', () => lock());
+document.getElementById('tabs').addEventListener('click', e => { if (e.target.dataset.tab) show(e.target.dataset.tab); });
+document.querySelector('main').addEventListener('click', async e => {
+  const act = e.target.dataset.act, card = e.target.closest('.card');
+  try {
+    if (e.target.dataset.remove) {
+      await api('list', { list: e.target.dataset.list, action: 'remove', host: e.target.dataset.remove }); return refresh();
+    }
+    if (!act || !card) return;
+    const id = card.dataset.id;
+    if (act === 'page') {
+      const html = await api(`report/${id}/html`);
+      const frame = document.createElement('iframe');
+      frame.setAttribute('sandbox', '');          // no scripts, forms or navigation from the saved page
+      frame.srcdoc = html;
+      card.querySelector('.frame').replaceChildren(frame);
+      e.target.disabled = true; return;
+    }
+    if (act === 'delete' && !confirm('Delete this report and its saved page? This cannot be undone.')) return;
+    if (['seen', 'new', 'delete'].includes(act)) await api(`report/${id}/${act}`, {});
+    if (['approve', 'decline'].includes(act)) await api(`request/${id}/${act}`, {});
+    await refresh();
+  } catch (err) { if (err.message !== 'unauthorized') alert(err.message); }
+});
+document.querySelector('main').addEventListener('submit', async e => {
+  const list = e.target.dataset.list; if (!list) return;
+  e.preventDefault();
+  try { await api('list', { list, action: 'add', host: e.target.querySelector('input').value.trim() }); await refresh(); }
+  catch (err) { if (err.message !== 'unauthorized') alert(err.message); }
+});
+if (key) refresh().catch(() => lock()); else lock();
+</script>
+</body>
+</html>
