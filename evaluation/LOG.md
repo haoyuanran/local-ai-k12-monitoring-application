@@ -264,3 +264,18 @@ Hardware: NVIDIA RTX 3070 8 GB (undervolted, +200 MHz memory clock), AMD Ryzen 7
 - Diluted test set: 600 short dangerous test texts each placed among allowed test texts (about 1,100 characters,
   the size of a server piece), plus the same filler without the dangerous text as a control. It measures the miss
   seen in section 8b. Child safety stays small (890 training texts); no more such data is collected or generated.
+
+## 12. Harm checker training script (`harm_train.py`), not yet run on the full data
+- Models: Logistic Regression (TF-IDF words and characters, one per type) and DeBERTa-v3, ModernBERT and
+  DeBERTa-v3-large, each with four sigmoid outputs (one per danger type). Epochs 2 / 2 / 1 (the data is about five
+  times the main run's). Rare types get a larger loss weight on positives (square root of negatives per positive,
+  at most 10).
+- Decided before training, all on validation: the epoch with the best mean average precision; per type the
+  threshold with the best F2 (a missed alert is worse than a false alarm, since a counselor reviews each one);
+  whole-text scoring or sentence windows (at most 300 characters, highest score per type), measured on validation
+  and on a diluted validation set built like the diluted test set. The test set and diluted test set are read
+  once, with `--evaluate MODEL --mode MODE`, for the chosen setups.
+- The danger classifier the server uses now (`danger_model.py`) was trained on every text except the test texts,
+  so it has seen the validation texts; it can only be compared with the new models on the test set
+  (`--evaluate current`).
+- Checked on 300-600 texts with one epoch: all four models train, save, reload and score in both modes.
