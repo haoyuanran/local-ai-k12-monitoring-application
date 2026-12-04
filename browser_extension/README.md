@@ -52,6 +52,18 @@ the **Device key**.
 4. **Danger reports** (only with `--reports`): if blocked text suggests someone may be in danger (self-harm,
    threats, drugs or weapons, sexual content involving minors), the server asks the extension for the page's HTML
    and stores it for the school's staff. A device can only send a report for a page the server asked about.
+5. **Text that appears later** (a new email or chat message minutes after the page loaded; on by default): the
+   extension keeps watching the page while it is open and sends only the lines that are new, at most every 10
+   seconds, once there are at least 20 new characters (so a ticking clock is not sent). Text inside editors is left
+   to the next point, so a page is never covered while the student is typing.
+6. **Text the student types** (off by default; "Check what the student types" in the control panel): text boxes,
+   text areas and editors such as an email draft are checked after a 3-second pause in typing or when the box loses
+   focus, for danger reports only. It never covers the page. Passwords and other kinds of fields are never read.
+   This goes further than checking what students read, so it is the school's decision.
+7. **The server's cache** remembers answers for 10 minutes by address, title and a fingerprint of the text, so new
+   text on the same address is always checked.
+
+Test page for 5-7: `sample_sites/late-text-test.html` (instructions in the file).
 
 ## 4. Use it
 
@@ -83,8 +95,9 @@ the **Device key**.
 - **Bypassable as a prototype.** A student could remove the extension, use another browser or switch it off. A
   school would force-install it and lock its settings with device management (see `docs/threat_model.md`).
 - **Fails open.** If the server is not reachable, pages are shown.
-- **What gets checked.** Only text visible when the page loads (plus up to two re-checks in the first 30 seconds).
-  Images, videos, embedded frames and canvas text aren't checked. The page is visible briefly while it is checked.
+- **What gets checked.** Visible page text, text that appears later (with "Check text that appears later"; with it
+  off, only up to two re-checks in the first 30 seconds) and, if the school turns it on, typed text. Images,
+  videos, embedded frames (some webmail shows emails in frames) and canvas text aren't checked. The page is visible briefly while it is checked.
 - **Model limits.** English training data; long pages are cut to the first 50 pieces.
 - **Off campus.** Devices taken home can't reach a server on the school network; see the paper for the options.
 - **Privacy.** Page text goes only to the school's server, which keeps a 10-minute in-memory cache and no browsing

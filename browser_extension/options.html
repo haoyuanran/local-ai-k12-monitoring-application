@@ -183,6 +183,13 @@
     <div class="row"><span>Check the page text</span><input type="checkbox" id="checkText"></div>
     <div class="row"><span>Undo spelling tricks before checking text <span class="muted">(g4mbl1ng, s.e.x, mIxEd CaSe)</span></span>
       <input type="checkbox" id="normalizeText"></div>
+    <div class="row"><span>Check text that appears later <span class="muted">(new emails and chat messages; only the new
+        lines are sent, at most every 10 s)</span></span><input type="checkbox" id="watchLateText"></div>
+    <div class="row"><span>Check what the student types, for danger alerts only
+        <span class="info" style="display:block">Text boxes and editors such as an email draft, checked after a pause in
+          typing. It never blocks the page; it can only send a danger report to the counselor. Passwords and other
+          fields are never read. Off by default: turning it on is a privacy decision for the school.</span></span>
+      <input type="checkbox" id="checkTyped"></div>
     <div class="row"><span>Blocked pieces needed to block a page</span><input type="number" id="minBlocked" min="1" max="20"></div>
     <div class="row"><span>Characters per piece of text</span><input type="number" id="chunkSize" min="300" max="1500" step="100"></div>
     <div class="row"><span>Most pieces checked per page</span><input type="number" id="maxChunks" min="5" max="200" step="5"></div>

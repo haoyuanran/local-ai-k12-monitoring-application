@@ -4,8 +4,9 @@ const DEFAULTS = {
   enabled: true, serverUrl: 'http://127.0.0.1:8765', clientKey: '',
   checkDomain: true, domainMode: 'main', lookalikeCheck: true, checkText: true, normalizeText: true,
   minBlocked: 1, chunkSize: 1000, maxChunks: 50, reviewMode: 'flags', reviewLow: 0.12, reviewHigh: 0.95, allowlist: [],
+  watchLateText: true, checkTyped: false,
 };
-const CHECKS = ['enabled', 'checkDomain', 'lookalikeCheck', 'checkText', 'normalizeText'];
+const CHECKS = ['enabled', 'checkDomain', 'lookalikeCheck', 'checkText', 'normalizeText', 'watchLateText', 'checkTyped'];
 const $ = (id) => document.getElementById(id);
 let SERVER = DEFAULTS.serverUrl;
 let KEY = '';

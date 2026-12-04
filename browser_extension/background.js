@@ -18,6 +18,8 @@ const DEFAULTS = {
   reviewLow: 0.12,
   reviewHigh: 0.95,
   allowlist: [],          // hosts allowed on this device only (testing)
+  watchLateText: true,    // check text that appears after the page loaded (new emails, chat messages): new lines only
+  checkTyped: false,      // check what the student types, for danger reports only (never blocks); off by default
 };
 
 async function getSettings() {
@@ -88,7 +90,10 @@ async function screenshotOf(tab) {
   }
 }
 
-async function checkPage(page, tabId) {
+// kind: 'page' (whole page), 'late' (new lines of an open page) or 'typed' (text the student typed). A late check
+// only changes the tab's badge and saved result when it blocks or finds danger, so a harmless new line does not
+// replace the page's result in the popup; a typed check never does (it only leads to a danger report).
+async function checkPage(page, tabId, kind = 'page') {
   const settings = await getSettings();
   const host = new URL(page.url).hostname.replace(/^www\./, '');
   if (!settings.enabled) {
@@ -104,14 +109,22 @@ async function checkPage(page, tabId) {
     await saveTabResult(tabId, result);
     return result;
   }
-  setBadge(tabId, '...', '#777');
-  await rememberPage(tabId, page);
+  const whole = kind === 'page';
+  if (whole) {
+    setBadge(tabId, '...', '#777');
+    await rememberPage(tabId, page);
+  }
   try {
     const result = await post(settings, '/check', { page, settings: serverSettings(settings), device: await deviceId() });
-    setBadge(tabId, result.blocked ? 'BLK' : 'OK', result.blocked ? '#c0392b' : '#2e8b57');
-    await saveTabResult(tabId, result);
+    result.kind = kind;
+    const notable = kind === 'late' && (result.blocked || Boolean(result.danger));
+    if (whole || notable) {
+      setBadge(tabId, result.blocked ? 'BLK' : 'OK', result.blocked ? '#c0392b' : '#2e8b57');
+      await saveTabResult(tabId, result);
+    }
     return result;
   } catch (err) {
+    if (!whole) return { error: err.message, url: page.url };   // keep the page's own result
     setBadge(tabId, '?', '#777');
     const result = { error: `Can't reach the filter server at ${settings.serverUrl}. ` + err.message, url: page.url };
     await saveTabResult(tabId, result);
@@ -121,7 +134,7 @@ async function checkPage(page, tabId) {
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.type === 'check' && sender.tab) {
-    checkPage(message.page, sender.tab.id).then(sendResponse);
+    checkPage(message.page, sender.tab.id, message.kind || 'page').then(sendResponse);
     return true;   // the answer is sent asynchronously
   }
   if (message.type === 'report' && sender.tab) {

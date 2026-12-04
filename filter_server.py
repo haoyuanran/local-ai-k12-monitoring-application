@@ -20,6 +20,7 @@ What happens to a page (POST /check from the extension):
 Nothing leaves the school network: the server needs no internet connection and loads every model from disk.
 """
 import argparse
+import hashlib
 import json
 import os
 import secrets
@@ -541,7 +542,11 @@ class Handler(BaseHTTPRequestHandler):
     def post_check(self):
         body = self._body()
         page, settings = body.get('page', {}), body.get('settings', {})
-        key = json.dumps([page.get('url'), page.get('title'), len(page.get('blocks', [])), settings], sort_keys=True)
+        # The cache key holds a fingerprint of the text itself, so new text on the same address (a new email in an
+        # open inbox, edited text with the same number of lines) is always checked
+        text = '\n'.join(str(b) for b in page.get('blocks', []))
+        key = json.dumps([page.get('url'), page.get('title'), page.get('description', ''),
+                          hashlib.sha256(text.encode('utf-8', 'replace')).hexdigest(), settings], sort_keys=True)
         hit = cache.get(key)
         if hit and time.time() - hit[0] < CACHE_SECONDS:
             if hit[1].get('danger'):

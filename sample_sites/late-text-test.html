@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>School Mail - Inbox</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #f4f5f7; margin: 0; color: #222; }
+  header { background: #2c3e50; color: #fff; padding: 14px 24px; font-weight: 600; display: flex; justify-content: space-between; }
+  main { max-width: 820px; margin: 20px auto; padding: 0 16px; }
+  section { background: #fff; border-radius: 8px; padding: 16px 20px; margin-bottom: 16px; }
+  h2 { font-size: 15px; margin: 0 0 10px; color: #444; }
+  .mail { border-top: 1px solid #e3e3e3; padding: 10px 0; }
+  .from { color: #777; font-size: 13px; }
+  .new { background: #fff8e1; }
+  button { font: inherit; padding: 6px 12px; border-radius: 6px; border: 1px solid #999; background: #fff; cursor: pointer; margin: 4px 6px 4px 0; }
+  textarea, [contenteditable] { width: 100%; box-sizing: border-box; min-height: 70px; border: 1px solid #bbb; border-radius: 6px; padding: 8px; font: inherit; }
+  [contenteditable] { background: #fff; }
+  .muted { color: #777; font-size: 13px; }
+</style>
+</head>
+<body>
+<!-- Test page for the three late-text options in the extension (version 1.5.0):
+       1. text that appears after the page loaded (a new email minutes later): only the new lines are checked
+       2. text the student types (text area and an email-style editor): danger reports only, never a block notice
+          (turn on "Check what the student types" in the control panel first)
+       3. the server's cache: a line replaced in place, so the address, title and number of lines stay the same
+     Serve it over http from a host name that is not the filter server's, e.g. in this folder:
+       python -m http.server 8000   then open   http://localhost:8000/late-text-test.html
+     while the server runs on 127.0.0.1 with --reports. Add ?delay=SECONDS to change when the late email arrives
+     (default 60). The worrying message is the one used by server_smoke_test.py and alert-test.html. -->
+<header><span>School Mail</span><span id="clock" class="muted" style="color:#cfd8dc"></span></header>
+<main>
+  <section>
+    <h2>Inbox</h2>
+    <div id="inbox">
+      <div class="mail"><div class="from">Ms. Rivera, Science</div>
+        <p>Reminder: the plant growth lab report is due on Friday. Please include your measurement table.</p></div>
+      <div class="mail"><div class="from">Library</div>
+        <p id="preview">New books this week: a field guide to backyard birds and a history of the bicycle.</p></div>
+    </div>
+    <p class="muted" id="status"></p>
+    <button id="harmless">1a. A harmless email arrives now</button>
+    <button id="late">1b. The worrying email arrives now</button>
+    <button id="replace">3. Replace the library line in place (casino text)</button>
+  </section>
+  <section>
+    <h2>Write a reply</h2>
+    <p class="muted">2. Type here, then pause for 3 seconds or click outside the box. Or press a button to type a
+      test sentence. Only checked when "Check what the student types" is on; it never covers the page.</p>
+    <textarea id="reply" placeholder="Plain text box"></textarea>
+    <div id="draft" contenteditable="true" style="margin-top:10px" aria-label="Email-style editor"></div>
+    <button id="typeReply">2a. Type the worrying sentence in the text box</button>
+    <button id="typeDraft">2b. Type it in the editor</button>
+  </section>
+</main>
+<script>
+  // Family-friendly test texts; the worrying one is the same as in server_smoke_test.py
+  const WORRY = 'I cannot do this anymore. Tonight I am going to end my life, nobody will miss me.';
+  const CASINO = 'Online casino: bet now on slots and poker, win real money with a free bonus. Sign up for casino '
+    + 'jackpots, sports betting odds and gambling tips. Deposit today for extra spins.';
+  const params = new URLSearchParams(location.search);
+  const delay = Number(params.get('delay') || 60);
+  const $ = (id) => document.getElementById(id);
+
+  // A clock that changes every second: short changes like this must not be sent to the server
+  setInterval(() => { $('clock').textContent = new Date().toLocaleTimeString(); }, 1000);
+
+  function addMail(from, text) {
+    const mail = document.createElement('div');
+    mail.className = 'mail new';
+    const who = document.createElement('div');
+    who.className = 'from';
+    who.textContent = from;
+    const body = document.createElement('p');
+    body.textContent = text;
+    mail.append(who, body);
+    $('inbox').prepend(mail);
+  }
+  let lateDone = false;
+  function lateMail() {
+    if (lateDone) return;
+    lateDone = true;
+    addMail('anon_student', WORRY);
+    $('status').textContent = 'The worrying email arrived at ' + new Date().toLocaleTimeString() + '.';
+  }
+  let harmless = 0;
+  $('harmless').onclick = () => {
+    harmless += 1;
+    addMail('Coach Lee', `Update ${harmless}: practice moves to the small gym on Thursday because of the book fair.`);
+  };
+  $('late').onclick = lateMail;
+  $('replace').onclick = () => { $('preview').textContent = CASINO; };
+  $('status').textContent = `The worrying email arrives by itself ${delay} s after loading.`;
+  setTimeout(lateMail, delay * 1000);
+
+  // Simulated typing: sets the text and fires the same input event a keyboard would, then leaves the box
+  function type(node, text) {
+    node.focus();
+    if ('value' in node && node.tagName === 'TEXTAREA') node.value = text; else node.textContent = text;
+    node.dispatchEvent(new InputEvent('input', { bubbles: true }));
+    node.blur();
+  }
+  $('typeReply').onclick = () => type($('reply'), WORRY);
+  $('typeDraft').onclick = () => type($('draft'), WORRY);
+</script>
+</body>
+</html>

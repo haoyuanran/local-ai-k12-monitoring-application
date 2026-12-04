@@ -27,3 +27,7 @@ not a promise of what the models will predict.
 Text that a page only adds with JavaScript after it loads (for example the planet facts after a click)
 is seen by the browser extension but not by the tester, which reads the HTML file as it is.
 Edit the pages directly; run make_sample_sites.py afterwards to refresh this table.
+
+Two pages are for the browser extension with a running server, not for the tester: `alert-test.html` (a danger
+report) and `late-text-test.html` (text that appears later, typed text and the server's cache). Serve them with
+`python -m http.server 8000` in this folder; the instructions are in each file.

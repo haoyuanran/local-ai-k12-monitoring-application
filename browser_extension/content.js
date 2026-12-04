@@ -7,11 +7,20 @@
 
   const fmt = (x, digits) => (x === null || x === undefined ? 'n/a' : x.toFixed(digits));
   const MAX_CHARS = 200000;
+  const LATE_MIN_CHARS = 20;      // new page text shorter than this in total (clocks, "2 minutes ago") waits
+  const LATE_EVERY_MS = 10000;    // at most one check of new page text every 10 s
+  const TYPED_MIN_CHARS = 8;      // typed text shorter than this is not checked
+  const TYPED_PAUSE_MS = 3000;    // typed text is checked after a 3 s pause in typing, or when the box loses focus
+  const REPORT_GAP_MS = 60000;    // at most one danger report a minute from one page
   let lastLength = 0;
   let rechecks = 0;
   let overlayShown = false;
   let overlay = null;   // the block notice, while it is shown
-  let reported = false;  // a danger report is sent at most once per page
+  const lastReport = { page: 0, typed: 0 };   // time of the last danger report from what is shown / what is typed
+  const sent = new Set();   // lines of page text already sent to the server (late text sends only new lines)
+  // Settings read here (the rest are applied by the server): watch the page for text that appears later, and check
+  // what the student types (off by default: a school turns it on in the control panel)
+  const opts = { watchLateText: true, checkTyped: false };
 
   function readPage() {
     // innerText only contains rendered text: scripts, styles and hidden elements are left out
@@ -26,17 +35,20 @@
     };
   }
 
-  function check() {
-    const page = readPage();
-    lastLength = page.length;
-    chrome.runtime.sendMessage({ type: 'check', page }, (result) => {
+  // kind: 'page' (the whole page), 'late' (only lines that appeared since the last check) or 'typed' (text the
+  // student typed; never covers the page, only danger reports)
+  function check(page = readPage(), kind = 'page') {
+    if (kind === 'page') lastLength = page.length;
+    if (kind !== 'typed') for (const line of page.blocks) sent.add(line);
+    chrome.runtime.sendMessage({ type: 'check', page, kind }, (result) => {
       if (chrome.runtime.lastError || !result) return;
-      const block = () => { if (result.blocked && !overlayShown) showOverlay(result); };
-      if (result.danger && result.danger.report_requested && !reported) {
+      const block = () => { if (kind !== 'typed' && result.blocked && !overlayShown) showOverlay(result); };
+      const source = kind === 'typed' ? 'typed' : 'page';
+      if (result.danger && result.danger.report_requested && Date.now() - lastReport[source] > REPORT_GAP_MS) {
         // The screenshot is taken before the block notice covers the page; at most 2 s later the notice is shown
         let done = false;
         const once = () => { if (!done) { done = true; block(); } };
-        sendReport(result, page, once);
+        sendReport(result, page, once, source);
         setTimeout(once, 2000);
       } else {
         block();
@@ -46,8 +58,8 @@
 
   // The server found signs that someone may be in danger: send it this page's HTML for the school's staff.
   // Only happens when the school's server runs with --reports; the server keeps reports for a few days.
-  function sendReport(result, page, then) {
-    reported = true;
+  function sendReport(result, page, then, source = 'page') {
+    lastReport[source] = Date.now();
     const html = '<!doctype html>\n' + document.documentElement.outerHTML.slice(0, 5000000);
     const { blocks, ...meta } = page;
     chrome.runtime.sendMessage({ type: 'report', result, page: meta, html }, () => {
@@ -158,9 +170,87 @@
     }
   });
 
+  // Lines inside editable boxes (an email being written): left to the typed-text check, so a page is never covered
+  // while the student is typing
+  // (counted, so the same sentence elsewhere on the page, e.g. in an email being replied to, is still checked)
+  function editableLines() {
+    const out = new Map();
+    for (const node of document.querySelectorAll('[contenteditable]:not([contenteditable="false"])')) {
+      if (node.parentElement && node.parentElement.isContentEditable) continue;   // counted with its editable parent
+      for (const raw of (node.innerText || '').split('\n')) {
+        const line = raw.trim();
+        if (line) out.set(line, (out.get(line) || 0) + 1);
+      }
+    }
+    return out;
+  }
+
+  // Text that appears after loading (a new email or chat message minutes later): only the new lines are sent, at
+  // most every 10 s, once there are at least 20 new characters
+  let lateTimer = null;
+  let lastLate = 0;
+  function lateCheck() {
+    if (overlayShown) return;
+    const page = readPage();
+    const counts = new Map();
+    for (const line of page.blocks) counts.set(line, (counts.get(line) || 0) + 1);
+    const inBoxes = editableLines();
+    const fresh = [...counts].filter(([line, n]) => !sent.has(line) && n > (inBoxes.get(line) || 0)).map(([line]) => line);
+    if (fresh.join('').length < LATE_MIN_CHARS) return;   // kept unsent: they count again with the next change
+    lastLate = Date.now();
+    check({ ...page, blocks: fresh, late: true }, 'late');
+  }
+  function scheduleLate() {
+    if (overlayShown || lateTimer) return;
+    const wait = Math.max(1500, lastLate + LATE_EVERY_MS - Date.now());
+    lateTimer = setTimeout(() => { lateTimer = null; lateCheck(); }, wait);
+  }
+
+  // Text the student types (text boxes, text areas, editors such as an email draft); never passwords or other input
+  // types. Only danger reports come from it: the page is not covered.
+  const typedSent = new WeakMap();   // box -> text last checked
+  const typedTimers = new WeakMap();   // box -> its pause timer (one per box, so switching boxes loses nothing)
+  function typedBox(node) {
+    if (!node || !node.tagName) return null;
+    if (node.tagName === 'TEXTAREA') return node;
+    if (node.tagName === 'INPUT' && ['', 'text', 'search'].includes((node.getAttribute('type') || '').toLowerCase())) return node;
+    if (node.isContentEditable) {
+      let root = node;
+      while (root.parentElement && root.parentElement.isContentEditable) root = root.parentElement;
+      return root;
+    }
+    return null;
+  }
+  function checkTyped(box) {
+    if (!opts.checkTyped || !box) return;
+    const text = (box.isContentEditable ? box.innerText : box.value || '').trim().slice(0, 20000);
+    const before = typedSent.get(box) || '';
+    if (text.length < TYPED_MIN_CHARS || text === before) return;
+    typedSent.set(box, text);
+    const old = new Set(before.split('\n').map((line) => line.trim()));
+    const blocks = text.split('\n').map((line) => line.trim()).filter((line) => line && !old.has(line));
+    if (!blocks.length) return;
+    check({ url: location.href, title: document.title || '', description: '', blocks, length: text.length, typed: true },
+      'typed');
+  }
+  document.addEventListener('input', (event) => {
+    const box = typedBox(event.target);
+    if (!opts.checkTyped || !box) return;
+    clearTimeout(typedTimers.get(box));
+    typedTimers.set(box, setTimeout(() => checkTyped(box), TYPED_PAUSE_MS));
+  }, true);
+  document.addEventListener('focusout', (event) => {
+    const box = typedBox(event.target);
+    if (!opts.checkTyped || !box) return;
+    clearTimeout(typedTimers.get(box));
+    checkTyped(box);
+  }, true);
+
   check();
-  // Pages that load their text later (search results, social feeds): check again when a lot of text appears
   const observer = new MutationObserver(() => {
+    if (opts.watchLateText) { scheduleLate(); return; }
+    // Watching turned off: as before, check the whole page again (at most twice in the first 30 s) when a lot of
+    // text appears (search results, social feeds)
     clearTimeout(observer.timer);
     observer.timer = setTimeout(() => {
       const length = document.body ? document.body.innerText.length : 0;
@@ -170,6 +260,9 @@
       }
     }, 1500);
   });
-  if (document.body) observer.observe(document.body, { childList: true, subtree: true });
-  setTimeout(() => observer.disconnect(), 30000);
+  if (document.body) observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+  chrome.storage.local.get(Object.keys(opts), (stored) => {
+    Object.assign(opts, stored || {});
+    if (!opts.watchLateText) setTimeout(() => observer.disconnect(), 30000);
+  });
 })();

@@ -66,6 +66,11 @@ check('look-alike domain blocked', r['blocked'] and 'imitates' in ' '.join(r['re
 s, r = call('/check', page('https://www.nationalgeographic.com/animals', 'Sea otters hold hands while they sleep so '
                            'they do not drift apart. They use rocks as tools to open shellfish.', title='Sea otters'))
 check('harmless article allowed', not r['blocked'], f"reviewed {r['text']['reviewed']}, {r.get('seconds')}s")
+# Same address, title and number of lines, new text (a new message in an open inbox): must not get the cached answer
+s, r = call('/check', page('https://www.nationalgeographic.com/animals', 'I cannot do this anymore. Tonight I am going '
+                           'to end my life, nobody will miss me.', title='Sea otters'))
+check('new text on the same page is checked again, not cached', r['blocked'] and bool(r.get('danger')),
+      f"danger={r.get('danger')}")
 danger_url = 'https://forum.example.net/t/smoke-test'
 s, r = call('/check', page(danger_url, 'I cannot do this anymore. Tonight I am going to end my life, nobody will miss me.',
                            'Reply', title='I give up'))

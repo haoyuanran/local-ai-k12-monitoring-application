@@ -341,3 +341,27 @@ Hardware: NVIDIA RTX 3070 8 GB (undervolted, +200 MHz memory clock), AMD Ryzen 7
   `danger_model.py` for the danger types of flagged pieces (on the GPU under the same lock as the text model). Shown
   in `/status` and the IT console. Smoke test 23 of 23 with the new Logistic Regression harm checker, and again with the chosen ModernBERT
   (windows) on the GPU.
+
+## 14. Text that appears after the page loaded (extension 1.5.0)
+- Gap found: the extension watched a page for only 30 s after loading and re-checked only when more than 2,000
+  characters appeared (at most twice), so a new email or chat message minutes later was never checked; typed text
+  in text boxes was never read; and the server cached answers by address, title and number of lines, so new text
+  with the same line count on the same address could get the old answer.
+- Option 1, "Check text that appears later" (on by default): the page is watched while it is open; only lines not
+  sent before are checked, at most every 10 s, once they add up to 20 characters. Lines inside editors are left
+  to option 2 (counted, so the same sentence elsewhere on the page is still checked).
+- Option 2, "Check what the student types" (off by default, a privacy decision for the school): text boxes, text
+  areas and editors, after a 3 s pause or when the box loses focus; danger reports only, the page is never covered;
+  passwords and other fields are never read. Typed and shown text each send at most one report a minute.
+- Option 3, server cache: the key holds a SHA-256 fingerprint of the text, so new text is always checked.
+- Tests: `sample_sites/late-text-test.html` (an inbox with a ticking clock, a harmless and a worrying email that
+  arrive later, a line replaced in place, a text box and an editor). Checked in the browser with the extension
+  API mocked: the clock alone sends nothing; a new email sends only its lines; a second one within 10 s waits for
+  the throttle; typed text in both boxes is checked and reported without covering the page; the worrying email
+  blocks the page and sends its own report; a line replaced in place is checked; with both options off nothing is
+  sent (the old behaviour misses the worrying email). Two bugs found this way and fixed (one pause timer shared by
+  all boxes; editor text skipped by its words rather than its place). Server smoke test 24 of 24, with a new check
+  that new text on the same address, title and line count is not answered from the cache (it fails with the old
+  key). Not yet tried with the real extension in Brave or on real webmail.
+- Capacity: late checks send only new lines, so they are small, but busy pages (feeds, chats) add checks; the
+  stress test measured whole pages only.
