@@ -31,6 +31,9 @@ reports/
 # tables are rebuilt by the evaluation scripts
 !evaluation/results/**/*.csv
 evaluation/results/**/*robustness_rows.csv
+evaluation/results/**/stress_requests.csv
+# full nvidia-smi dump: has the GPU's id and the running programs with this PC's user folder
+evaluation/results/**/gpu_settings.txt
 evaluation/data/*.pkl
 
 # Lists the school's admins change on the dashboard (the shipped list is policy/allowlist_preloaded.txt)

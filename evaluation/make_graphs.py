@@ -226,35 +226,62 @@ def review_tradeoff():
     save(fig, 'llm_review_tradeoff.png')
 
 
-def cost():
-    path = os.path.join(RES, 'cost', 'cost_model.md')
+def capacity():
+    """Stress test: pages per second and answer times as more devices send pages at once (no LLM review)."""
+    path = os.path.join(RES, 'stress_noreview', 'stress_levels.csv')
     if not os.path.exists(path):
         return
-    # Re-compute the scenario table quickly from the cost model's functions
+    d = pd.read_csv(path)
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(8, 3.4))
+    a1.plot(d['level'], d['pages_per_s'], color=S[0], lw=2, marker='o', ms=5)
+    for x, y in zip(d['level'], d['pages_per_s']):
+        a1.annotate(f'{y:.0f}', (x, y), xytext=(0, 6), textcoords='offset points', ha='center', fontsize=8, color=INK2)
+    a1.set_ylabel('Pages checked per second')
+    a1.set_ylim(0, d['pages_per_s'].max() * 1.2)
+    a1.set_title('Throughput')
+    for col, name, c in (('p50_s', 'median', S[0]), ('p95_s', '95th percentile', S[1])):
+        a2.plot(d['level'], d[col], color=c, lw=2, marker='o', ms=5, label=name)
+    a2.set_ylabel('Seconds until the device gets an answer')
+    a2.set_ylim(0, d['p95_s'].max() * 1.25)
+    a2.set_title('Answer time')
+    a2.legend(loc='upper left', fontsize=8)
+    for ax in (a1, a2):
+        ax.set_xscale('log', base=2)
+        ax.set_xticks(d['level'], [str(v) for v in d['level']])
+        ax.minorticks_off()
+        ax.set_xlabel('Devices sending pages at once')
+    fig.suptitle('One server under load (DeBERTa-v3 domain and text models, no LLM review)', x=0.01, ha='left',
+                 fontweight='bold', fontsize=11)
+    save(fig, 'capacity.png')
+
+
+def cost():
+    path = os.path.join(RES, 'stress_noreview', 'stress_levels.csv')
+    if not os.path.exists(path):
+        return
     import sys
     sys.path.insert(0, HERE)
     import cost_model as cm
     mid = {k: v[1] for k, v in cm.ASSUME.items()}
-    rows = []
-    for label, share in (('Text model only', 0.0), ('+ LLM reviews\n10% of pieces', 0.1),
-                         ('+ LLM reviews\n25% of pieces', 0.25), ('+ LLM reviews\n50% of pieces', 0.5)):
-        c, _ = cm.capacity_estimate(os.path.join(DATA, 'scores_2026-11-12.npz'), 5, share, 0.115)
-        rows.append((label, cm.yearly(mid, c, 2000)['usd_per_student']))
+    cap, _ = cm.capacity_from_stress(os.path.dirname(path), 2.0)
+    sizes = cm.DISTRICT_SIZES
+    vals = [cm.yearly(mid, cap, n)['usd_per_student'] for n in sizes]
     fig, ax = plt.subplots(figsize=(7, 3.8))
     vend = [v for _, v, _ in cm.VENDORS]
     ax.axhspan(min(vend), max(vend), color=GRID, zorder=0)
-    ax.annotate(f'Published vendor prices \\${min(vend):.2f} to \\${max(vend):.2f}', (-0.3, max(vend)), xytext=(0, 4),
-                textcoords='offset points', ha='left', fontsize=8, color=INK2)
-    bars = ax.bar([r[0] for r in rows], [r[1] for r in rows], 0.55, color=S[0], zorder=2)
+    ax.annotate(f'Published filter prices \\${min(vend):.2f} to \\${max(vend):.2f}', (len(sizes) - 0.6, max(vend)),
+                xytext=(0, 4), textcoords='offset points', ha='right', fontsize=8, color=INK2)
+    bars = ax.bar([f'{n:,} students' for n in sizes], vals, 0.55, color=S[0], zorder=2)
     bar_labels(ax, bars, '\\${:.2f}')
     ax.set_ylabel('Cost per student per year (USD)')
     ax.grid(axis='x', visible=False)
-    ax.set_title('Estimated yearly cost per student, 2,000 students\n(middle assumptions; capacity estimated, not yet stress-tested)')
+    ax.set_title(f'Yearly cost per student by district size\n(middle assumptions; measured capacity {cap:.0f} pages/s '
+                 'per server)')
     save(fig, 'cost_per_student.png')
 
 
 if __name__ == '__main__':
-    for f in (subdomain_shortcut, robustness, lookalikes, scores_and_calibration, model_comparison, review_tradeoff, cost):
+    for f in (subdomain_shortcut, robustness, lookalikes, scores_and_calibration, model_comparison, review_tradeoff, capacity, cost):
         try:
             f()
         except Exception as exc:   # one missing input should not stop the other figures

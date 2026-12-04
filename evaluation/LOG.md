@@ -204,7 +204,7 @@ Hardware: NVIDIA RTX 3070 8 GB (undervolted, +200 MHz memory clock), AMD Ryzen 7
   threat and a drugs sentence were blocked without a danger type. This matches the weak threat recall in section 6
   and suggests scoring danger per sentence; not measured systematically.
 
-## 9. Capacity and cost (`cost_model.py`; stress test still to run)
+## 9. Capacity and cost (`cost_model.py`; stress test run on 2026-11-20, see the end of this section)
 - Profiling one page at a time inside the server (1 domain + 5 pieces of text, DeBERTa-v3): 62 ms per page before
   batching, of which the text model 38 ms and the domain model 23 ms (unbatched, 32-bit). Rules (policy,
   look-alikes, normalizing) take under 1 ms.
@@ -223,6 +223,17 @@ Hardware: NVIDIA RTX 3070 8 GB (undervolted, +200 MHz memory clock), AMD Ryzen 7
   sensitive assumptions are pages per student per day, peak factor and staff hours.
 - An LLM reviewer is expensive: reviewing 10% of pieces cuts capacity about 9x (estimated $4.12 per student),
   50% about 40x ($11.84). Since it does not improve accuracy (section 7), the default server has none.
+- Stress test (run by hand on 2026-11-20, `evaluation/results/stress_noreview/`; DeBERTa-v3 domain and text
+  models, no LLM review, 60 s per level, 5 pieces per page; RTX 3070 undervolted, +200 MHz memory clock): 13.5
+  pages/s with 1 device sending at a time, 36.8 with 8, 54.0 with 32 (p50 0.54 s, p95 1.08 s, no errors). p95 jumps
+  from 0.27 s at 8 devices to 0.86 s at 16. The GPU stays about 65% busy and the CPU about 13% at 32, so the
+  limit is probably the Python server (one process), not the GPU; 32 was the highest level tested, so 54 pages/s
+  is a lower bound for this GPU. Figure: `graphs/capacity.png`.
+- Cost model with the measured 54 pages/s (p95 limit 2 s): one server covers about 1,270 students (the estimate
+  above was 3,300, 2.6x too high). Middle assumptions: $8.74 per student per year for 500 students (staff time is
+  a fixed cost), $2.57 for 2,000 (2 servers), $0.98 for 10,000 (8), $0.71 for 40,000 (32). Published prices
+  $2.18-$7.50. Figure: `graphs/cost_per_student.png`. The LLM-review cost table above stays an estimate (no stress
+  test with the reviewer; it was dropped).
 
 ## 10. Hardware limitation (for the paper)
 - All results come from one RTX 3070 (8 GB, Ampere, 2020), undervolted with a +200 MHz memory clock. Timings and
