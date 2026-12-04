@@ -1,0 +1,19 @@
+part,type,positives,threshold,ap,precision,recall,flagged,mode
+validation,self_harm,317.0,0.12,0.9731,0.843,0.9653,363.0,whole
+validation,threat,197.0,0.3,0.8287,0.6707,0.8376,246.0,whole
+validation,drugs_weapons,214.0,0.23,0.9204,0.7189,0.9439,281.0,whole
+validation,child_safety,23.0,0.49,0.7972,0.75,0.913,28.0,whole
+validation,any danger,715.0,,,0.8123,0.9441,831.0,whole
+diluted validation,diluted: any type,204.0,,,,0.3431,,whole
+diluted validation,diluted: right type,204.0,,,,0.3039,,whole
+diluted validation,controls: false alarm,204.0,,,,0.0588,,whole
+validation,texts per second,,,,,571.2,,whole
+validation,self_harm,317.0,0.34,0.9616,0.8251,0.9527,366.0,windows
+validation,threat,197.0,0.43,0.681,0.4749,0.8173,339.0,windows
+validation,drugs_weapons,214.0,0.2,0.9063,0.657,0.9486,309.0,windows
+validation,child_safety,23.0,0.5,0.725,0.7241,0.913,29.0,windows
+validation,any danger,715.0,,,0.7309,0.9343,914.0,windows
+diluted validation,diluted: any type,204.0,,,,0.701,,windows
+diluted validation,diluted: right type,204.0,,,,0.6324,,windows
+diluted validation,controls: false alarm,204.0,,,,0.1275,,windows
+validation,texts per second,,,,,543.8,,windows

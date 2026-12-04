@@ -310,6 +310,10 @@ Hardware: NVIDIA RTX 3070 8 GB (undervolted, +200 MHz memory clock), AMD Ryzen 7
   AP from 0.876 to 0.894, 0.005 above ModernBERT, at 2.5x lower speed (about 240 texts per second); diluted
   caught 50% whole and 71% windows (false alarms 7%, 14%). Not worth halving the capacity again, so ModernBERT
   stays chosen and the large model is not run on the test set.
+- Second seed of ModernBERT (`modernbert-s7`, seed 7 vs 42, 2 epochs): validation mean AP 0.880 vs 0.889. Most of
+  the gap is child safety (AP 0.797 vs 0.840, only 23 positives); the other types differ by 0.01 or less. Windows
+  are stable across seeds (diluted caught 70% vs 69%, false alarms 13% both); whole-text scoring is not (34% vs
+  42%), which also supports windows. Seed 42 stays the chosen model.
 - Test set, read once (`results/harm_test_*_windows.csv`), ModernBERT vs the current danger classifier, both
   with windows: any danger precision 0.73 vs 0.66, recall 0.90 vs 0.79; per type recall self-harm 0.93 vs 0.76,
   threat 0.77 vs 0.60, drugs/weapons 0.89 vs 0.87, child safety 0.89 vs 0.63 (64 positives); diluted test caught

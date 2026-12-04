@@ -1,0 +1,49 @@
+{
+ "name": "modernbert-s7",
+ "model": "modernbert",
+ "thresholds": {
+  "whole": {
+   "self_harm": 0.12,
+   "threat": 0.3,
+   "drugs_weapons": 0.23,
+   "child_safety": 0.49
+  },
+  "windows": {
+   "self_harm": 0.34,
+   "threat": 0.43,
+   "drugs_weapons": 0.2,
+   "child_safety": 0.5
+  }
+ },
+ "data": "harm_data.pkl",
+ "limit": null,
+ "train_texts": 134297,
+ "types": [
+  "self_harm",
+  "threat",
+  "drugs_weapons",
+  "child_safety"
+ ],
+ "window_chars": 300,
+ "max_len": 256,
+ "gpu": "RTX 3070, undervolted, memory clock +200 MHz",
+ "model_id": "answerdotai/ModernBERT-base",
+ "epochs": 2,
+ "lr": 5e-05,
+ "batch": 16,
+ "history": [
+  {
+   "epoch": 1,
+   "val_mean_ap": 0.8537,
+   "minutes": 20.7
+  },
+  {
+   "epoch": 2,
+   "val_mean_ap": 0.8798,
+   "minutes": 41.5
+  }
+ ],
+ "seed": 7,
+ "continued_from": null,
+ "train_seconds": 2491
+}
