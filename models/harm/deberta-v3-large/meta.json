@@ -1,0 +1,41 @@
+{
+ "name": "deberta-v3-large",
+ "thresholds": {
+  "whole": {
+   "self_harm": 0.08,
+   "threat": 0.37,
+   "drugs_weapons": 0.38,
+   "child_safety": 0.37
+  },
+  "windows": {
+   "self_harm": 0.15,
+   "threat": 0.45,
+   "drugs_weapons": 0.78,
+   "child_safety": 0.34
+  }
+ },
+ "data": "harm_data.pkl",
+ "limit": null,
+ "train_texts": 134297,
+ "types": [
+  "self_harm",
+  "threat",
+  "drugs_weapons",
+  "child_safety"
+ ],
+ "window_chars": 300,
+ "max_len": 256,
+ "gpu": "RTX 3070, undervolted, memory clock +200 MHz",
+ "model_id": "microsoft/deberta-v3-large",
+ "epochs": 1,
+ "lr": 1e-05,
+ "batch": 16,
+ "history": [
+  {
+   "epoch": 1,
+   "val_mean_ap": 0.876,
+   "minutes": 133.3
+  }
+ ],
+ "train_seconds": 8006
+}

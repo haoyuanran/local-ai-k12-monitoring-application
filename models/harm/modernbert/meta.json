@@ -1,0 +1,48 @@
+{
+ "name": "modernbert",
+ "thresholds": {
+  "whole": {
+   "self_harm": 0.08,
+   "threat": 0.25,
+   "drugs_weapons": 0.39,
+   "child_safety": 0.35
+  },
+  "windows": {
+   "self_harm": 0.34,
+   "threat": 0.44,
+   "drugs_weapons": 0.52,
+   "child_safety": 0.26
+  }
+ },
+ "data": "harm_data.pkl",
+ "limit": null,
+ "train_texts": 134297,
+ "types": [
+  "self_harm",
+  "threat",
+  "drugs_weapons",
+  "child_safety"
+ ],
+ "window_chars": 300,
+ "max_len": 256,
+ "gpu": "RTX 3070, undervolted, memory clock +200 MHz",
+ "model_id": "answerdotai/ModernBERT-base",
+ "epochs": 2,
+ "lr": 5e-05,
+ "batch": 16,
+ "history": [
+  {
+   "epoch": 1,
+   "val_mean_ap": 0.8675,
+   "minutes": 20.5
+  },
+  {
+   "epoch": 2,
+   "val_mean_ap": 0.8886,
+   "minutes": 41.1
+  }
+ ],
+ "train_seconds": 2467,
+ "chosen_mode": "windows",
+ "chosen_because": "best validation mean AP of the three transformers; windows catch 69% of diluted danger vs 42% whole (false alarm 13% vs 6%)"
+}

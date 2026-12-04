@@ -1,0 +1,9 @@
+part,type,positives,threshold,ap,precision,recall,flagged
+test,self_harm,377,0.34,0.9542,0.7959,0.931,441.0
+test,threat,612,0.44,0.6652,0.5137,0.768,915.0
+test,drugs_weapons,610,0.52,0.8591,0.7347,0.8852,735.0
+test,child_safety,64,0.26,0.7723,0.5644,0.8906,101.0
+test,any danger,1557,,,0.725,0.8972,1927.0
+diluted test,diluted: any type,600,,,,0.6633,
+diluted test,diluted: right type,600,,,,0.6183,
+diluted test,controls: false alarm,600,,,,0.0933,

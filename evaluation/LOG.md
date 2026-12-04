@@ -234,6 +234,12 @@ Hardware: NVIDIA RTX 3070 8 GB (undervolted, +200 MHz memory clock), AMD Ryzen 7
   a fixed cost), $2.57 for 2,000 (2 servers), $0.98 for 10,000 (8), $0.71 for 40,000 (32). Published prices
   $2.18-$7.50. Figure: `graphs/cost_per_student.png`. The LLM-review cost table above stays an estimate (no stress
   test with the reviewer; it was dropped).
+- Stress test with the second-stage harm checker (2026-12-04, `results/stress_harm/`, same settings plus
+  `--reports --harm-model modernbert`, windows): 14.9 pages/s with 1 device, 19.7 with 8, 27.5 with 32 (p50 1.17 s,
+  p95 1.25 s, no errors), about half the capacity without it. This is a worst case: half of the stress pages come
+  from blocked texts, so the checker scores far more pieces than ordinary browsing would give it. Cost model
+  (`results/cost_harm/`): about 650 students per server; $8.74 per student per year for 500 students (1 server),
+  $3.34 for 2,000 (4), $1.60 for 10,000 (16), $1.29 for 40,000 (62).
 
 ## 10. Hardware limitation (for the paper)
 - All results come from one RTX 3070 (8 GB, Ampere, 2020), undervolted with a +200 MHz memory clock. Timings and
@@ -276,7 +282,7 @@ Hardware: NVIDIA RTX 3070 8 GB (undervolted, +200 MHz memory clock), AMD Ryzen 7
   the size of a server piece), plus the same filler without the dangerous text as a control. It measures the miss
   seen in section 8b. Child safety stays small (890 training texts); no more such data is collected or generated.
 
-## 12. Harm checker training script (`harm_train.py`), not yet run on the full data
+## 12. Harm checker training (`harm_train.py`), trained 2026-12-04
 - Models: Logistic Regression (TF-IDF words and characters, one per type) and DeBERTa-v3, ModernBERT and
   DeBERTa-v3-large, each with four sigmoid outputs (one per danger type). Epochs 2 / 2 / 1 (the data is about five
   times the main run's). Rare types get a larger loss weight on positives (square root of negatives per positive,
@@ -290,6 +296,21 @@ Hardware: NVIDIA RTX 3070 8 GB (undervolted, +200 MHz memory clock), AMD Ryzen 7
   so it has seen the validation texts; it can only be compared with the new models on the test set
   (`--evaluate current`).
 - Checked on 300-600 texts with one epoch: all four models train, save, reload and score in both modes.
+- Trained 2026-12-04 on the RTX 3070 (undervolted, memory clock +200 MHz), 134,297 training texts.
+  Validation (`results/harm_val_*.csv`), mean AP / any-danger precision and recall (whole text) / diluted texts
+  caught with whole text and with windows (false alarms on the controls):
+  - Logistic Regression: 0.77 / 0.64, 0.91 / 8% and 51% (2%, 19%); 2,550 texts per second on the CPU.
+  - DeBERTa-v3 (2 epochs): 0.866 / 0.82, 0.94 / 55% and 68% (12%, 13%); about 650 texts per second.
+  - ModernBERT (2 epochs): 0.889 / 0.82, 0.94 / 42% and 69% (6%, 13%); about 590 texts per second.
+  - DeBERTa-v3-large (1 epoch, 2 h 14 min): 0.876 / 0.83, 0.94 / 48% and 72% (7%, 15%); about 195 texts per second.
+- Chosen on validation: ModernBERT (best mean AP; large is 3x slower and not better), windows (catches 69% of
+  diluted danger vs 42% for whole text; any-danger precision drops from 0.82 to 0.74, mostly on threats).
+  Saved as `chosen_mode` in `models/harm/modernbert/meta.json`, which the server reads.
+- Test set, read once (`results/harm_test_*_windows.csv`), ModernBERT vs the current danger classifier, both
+  with windows: any danger precision 0.73 vs 0.66, recall 0.90 vs 0.79; per type recall self-harm 0.93 vs 0.76,
+  threat 0.77 vs 0.60, drugs/weapons 0.89 vs 0.87, child safety 0.89 vs 0.63 (64 positives); diluted test caught
+  66% vs 39%, right type 62% vs 34%, false alarms on controls 9% vs 6%. Threat stays the weakest type (precision
+  0.51).
 
 ## 13. Fixes on the training day
 - Unblock button: approving a request added the site to the allowlist, but the allowlist only skipped the domain

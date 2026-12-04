@@ -1,0 +1,31 @@
+{
+ "name": "lr",
+ "thresholds": {
+  "whole": {
+   "self_harm": 0.46,
+   "threat": 0.26,
+   "drugs_weapons": 0.53,
+   "child_safety": 0.88
+  },
+  "windows": {
+   "self_harm": 0.46,
+   "threat": 0.64,
+   "drugs_weapons": 0.53,
+   "child_safety": 0.82
+  }
+ },
+ "data": "harm_data.pkl",
+ "limit": null,
+ "train_texts": 134297,
+ "types": [
+  "self_harm",
+  "threat",
+  "drugs_weapons",
+  "child_safety"
+ ],
+ "window_chars": 300,
+ "max_len": 256,
+ "gpu": "RTX 3070, undervolted, memory clock +200 MHz",
+ "model_id": "TF-IDF words (1-2) + characters (3-5), Logistic Regression C=4, balanced",
+ "train_seconds": 128
+}
