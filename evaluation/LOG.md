@@ -290,3 +290,6 @@ Hardware: NVIDIA RTX 3070 8 GB (undervolted, +200 MHz memory clock), AMD Ryzen 7
   1.4.1).
 - `harm_train.py`: `--seed`, `--tag` and `--init` (continue a saved run for more epochs; the extra epochs are kept
   only if validation improves).
+- Server: `--harm-model NAME [--harm-mode windows|whole]` uses a harm checker from `harm_train.py` instead of
+  `danger_model.py` for the danger types of flagged pieces (on the GPU under the same lock as the text model). Shown
+  in `/status` and the IT console. Smoke test 23 of 23 with the new Logistic Regression harm checker.

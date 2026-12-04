@@ -53,7 +53,8 @@ switch_lock = threading.Lock()    # one model switch at a time
 cache = {}
 pending_reports = {}              # page address -> (time, result) for pages whose report the server asked for
 loading = None                    # what the server is loading while it switches models, for /status
-config = dict(client_key=None, admin_key=None, counselor_key=None, reports=False, reviewer=None, local_only=True)
+config = dict(client_key=None, admin_key=None, counselor_key=None, reports=False, reviewer=None, local_only=True,
+              harm=None)
 stats = dict(started=time.time(), checked=0, blocked=0, danger=0, devices=set())
 
 
@@ -184,9 +185,29 @@ _danger = None
 DANGER_FILE = os.path.join(MODELS_DIR, 'danger', 'danger_lr.joblib')   # built by danger_model.py
 
 
+def load_harm_checker(name, mode=None):
+    """The second-stage harm checker trained by harm_train.py (models/harm/NAME), used instead of danger_model.py.
+    mode: 'windows' (sentence windows, highest score per type) or 'whole'; default: the one in its meta.json
+    ('chosen_mode', set after choosing on validation), else 'windows'."""
+    import harm_train
+    from danger_model import TYPES
+    predict, meta = harm_train.load_predictor(name, list(TYPES))
+    mode = mode or meta.get('chosen_mode', 'windows')
+    config['harm'] = dict(name=name, mode=mode, predict=predict, types=list(TYPES), thresholds=meta['thresholds'][mode],
+                          score=harm_train.score, label=f'{name} ({mode})')
+    return config['harm']
+
+
 def danger_types(texts):
     """For each text: the danger types the small classifier sees (self_harm, threat, drugs_weapons, child_safety)."""
     global _danger
+    harm = config.get('harm')
+    if harm is not None:
+        if not texts:
+            return []
+        with lock:   # the harm checker may run on the GPU, like the text model
+            p = harm['score'](harm['predict'], texts, harm['mode'])
+        return [[t for j, t in enumerate(harm['types']) if p[i, j] >= harm['thresholds'][t]] for i in range(len(texts))]
     if _danger is None:
         import joblib
         _danger = joblib.load(DANGER_FILE) if os.path.exists(DANGER_FILE) else {}
@@ -469,6 +490,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, dict(ok=True, domain_model=self.models['domain']['label'],
                                         text_model=self.models['text']['label'], loading=loading,
                                         reviewer=config['reviewer'].label if config['reviewer'] else None,
+                                        harm_checker=config['harm']['label'] if config['harm'] else None,
                                         reports=config['reports'], key_required=bool(config['client_key'])))
         if path in ('/admin', '/counselor'):
             with open(os.path.join(HERE, 'admin', 'index.html'), 'rb') as fh:
@@ -579,6 +601,7 @@ class Handler(BaseHTTPRequestHandler):
                                         report_counts=counts,
                                         models={k: m['label'] for k, m in self.models.items()},
                                         reviewer=config['reviewer'].label if config['reviewer'] else None,
+                                        harm_checker=config['harm']['label'] if config['harm'] else None,
                                         server=dict(uptime_s=round(time.time() - stats['started']),
                                                     checked=stats['checked'], blocked=stats['blocked'],
                                                     danger=stats['danger'], devices=len(stats['devices']),
@@ -665,6 +688,10 @@ def main():
     parser.add_argument('--admin-key', help='key for the /admin dashboard (default: a new random key, printed)')
     parser.add_argument('--counselor-key', help='key for the /counselor alerts page (default: a new random key, printed)')
     parser.add_argument('--reports', action='store_true', help='store danger reports (off by default)')
+    parser.add_argument('--harm-model', help="second-stage harm checker from harm_train.py, e.g. 'deberta-v3' "
+                        '(models/harm/NAME); default: the small classifier from danger_model.py')
+    parser.add_argument('--harm-mode', choices=['windows', 'whole'], help='how the harm checker scores a piece '
+                        '(default: the mode chosen on validation, saved in its meta.json)')
     parser.add_argument('--report-days', type=int, default=7, help='delete reports and requests after this many days')
     parser.add_argument('--cert', help='HTTPS certificate file (e.g. issued by the school\'s own certificate authority)')
     parser.add_argument('--keyfile', help='private key file for --cert')
@@ -693,6 +720,10 @@ def main():
     print(f"  policy: {policy_counts['preloaded']} preloaded allowed sites, {policy_counts['allow']} added, "
           f"{policy_counts['block']} blocked")
     print(f"  reports: {'on, kept ' + str(args.report_days) + ' days' if args.reports else 'off'}")
+    if args.harm_model:
+        harm = load_harm_checker(args.harm_model, args.harm_mode)
+        danger_types(['Warm-up: the water cycle moves water between oceans, air and land.'])
+        print(f"  harm checker: {harm['label']}" + ('' if args.reports else ' (only used with --reports)'))
     httpd = ThreadingHTTPServer((args.host, args.port), Handler)
     scheme = 'http'
     if args.cert:
