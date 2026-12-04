@@ -54,6 +54,13 @@ def decide(host):
     return ('allow', hit) if hit else (None, None)
 
 
+def staff_allowed(host):
+    """True if the school's staff allowed this site themselves (their allowlist, e.g. an approved unblock request),
+    not only the shipped preloaded list. Such sites are not blocked for their page text either."""
+    ls = lists()
+    return not _matches(host, ls['block']) and _matches(host, ls['allow']) is not None
+
+
 def add(name, host):
     """Add a site to the admins' allowlist ('allow') or blocklist ('block'); returns the stored entry."""
     assert name in ('allow', 'block')

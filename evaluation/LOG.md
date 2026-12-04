@@ -279,3 +279,14 @@ Hardware: NVIDIA RTX 3070 8 GB (undervolted, +200 MHz memory clock), AMD Ryzen 7
   so it has seen the validation texts; it can only be compared with the new models on the test set
   (`--evaluate current`).
 - Checked on 300-600 texts with one epoch: all four models train, save, reload and score in both modes.
+
+## 13. Fixes on the training day
+- Unblock button: approving a request added the site to the allowlist, but the allowlist only skipped the domain
+  check, so a page blocked for its text stayed blocked after approval. Now sites on the staff's own allowlist
+  (approved requests, sites IT adds) are not blocked for their text; the preloaded list still only skips the domain
+  check. Text on every site is still checked for danger alerts. Smoke test: 23 of 23 (new check for this case).
+- The extension's page script skipped every page on localhost and 127.0.0.1, so test pages served from this PC
+  (sample_sites/alert-test.html) were never checked. Only the filter server's own address is skipped now (version
+  1.4.1).
+- `harm_train.py`: `--seed`, `--tag` and `--init` (continue a saved run for more epochs; the extra epochs are kept
+  only if validation improves).

@@ -18,6 +18,9 @@ Usage:
   python harm_train.py [--models lr,deberta-v3,modernbert,deberta-v3-large] [--limit N] [--epochs N]
       -> models/harm/<model>/ (weights, gitignored; meta.json with thresholds and validation results)
          evaluation/results/harm_val_<model>.csv
+  python harm_train.py --models deberta-v3 --seed 7 --tag deberta-v3-seed7       (a second random start)
+  python harm_train.py --models deberta-v3-large --epochs 1 --init deberta-v3-large --tag deberta-v3-large-e2
+      (one more epoch from a saved run, with a new warm-up and decay; kept only if validation improves)
   python harm_train.py --evaluate deberta-v3 --mode windows [--evaluate current]
       -> evaluation/results/harm_test_<model>_<mode>.csv: test set and diluted test set, once
       ('current' = the danger classifier the server uses now, models/danger/danger_lr.joblib, at its 0.7 threshold)
@@ -208,17 +211,18 @@ def transformer_predictor(model, tokenizer, device, batch_size=32):
     return predict
 
 
-def train_transformer(name, train, val, types, out_dir, epochs=None):
+def train_transformer(name, train, val, types, out_dir, epochs=None, seed=SEED, init=None):
+    """init: folder of an earlier run of this model to continue from (more epochs, with a new warm-up and decay)."""
     import torch
     from transformers import AutoModelForSequenceClassification, AutoTokenizer, get_linear_schedule_with_warmup
     model_id, n_epochs, lr, bs, accum, checkpointing, adam8 = TRANSFORMERS[name]
     n_epochs = epochs or n_epochs
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
-    torch.manual_seed(SEED)
-    tokenizer = AutoTokenizer.from_pretrained(model_id)
+    torch.manual_seed(seed)
+    tokenizer = AutoTokenizer.from_pretrained(init or model_id)
     # float32 weights (bf16 autocast for speed): training half-precision weights makes AdamW produce NaNs
     model = AutoModelForSequenceClassification.from_pretrained(
-        model_id, num_labels=len(types), problem_type='multi_label_classification').float().to(device)
+        init or model_id, num_labels=len(types), problem_type='multi_label_classification').float().to(device)
     if checkpointing:
         model.gradient_checkpointing_enable()
     if adam8:
@@ -234,7 +238,7 @@ def train_transformer(name, train, val, types, out_dir, epochs=None):
     pos = y.sum(0).clamp(min=1)
     pos_weight = torch.sqrt((len(y) - pos) / pos).clamp(max=10).to(device)
     loss_fn = torch.nn.BCEWithLogitsLoss(pos_weight=pos_weight)
-    rng = np.random.default_rng(SEED)
+    rng = np.random.default_rng(seed)
     steps = n_epochs * math.ceil(len(y) / bs / accum)
     sched = get_linear_schedule_with_warmup(opt, int(0.06 * steps), steps)
     log(f'{name}: {len(y):,} texts, {n_epochs} epochs, {steps:,} updates, pos_weight '
@@ -243,6 +247,12 @@ def train_transformer(name, train, val, types, out_dir, epochs=None):
     predict = transformer_predictor(model, tokenizer, device)
     yv = val[types].to_numpy()
     best, history, t0 = -1.0, [], time.time()
+    if init:   # the extra epochs must beat the model they start from, or that model is kept
+        best = mean_ap(yv, predict(val['text'].tolist()))
+        history.append(dict(epoch=0, val_mean_ap=round(best, 4), minutes=0.0))
+        log(f'  starting point ({init}): validation mean AP {best:.4f}')
+        model.save_pretrained(out_dir)
+        tokenizer.save_pretrained(out_dir)
     for epoch in range(1, n_epochs + 1):
         model.train()
         batches = batches_by_length(lengths, bs, rng)
@@ -275,7 +285,8 @@ def train_transformer(name, train, val, types, out_dir, epochs=None):
     train_seconds = time.time() - t0
     model = AutoModelForSequenceClassification.from_pretrained(out_dir).float().to(device)
     return transformer_predictor(model, tokenizer, device), dict(model_id=model_id, epochs=n_epochs, lr=lr,
-                                                                 batch=bs * accum, history=history,
+                                                                 batch=bs * accum, history=history, seed=seed,
+                                                                 continued_from=init,
                                                                  train_seconds=round(train_seconds))
 
 
@@ -305,6 +316,10 @@ def main():
     ap.add_argument('--epochs', type=int, help='override the epochs of every transformer')
     ap.add_argument('--evaluate', action='append', help='model to evaluate on the test sets (repeatable)')
     ap.add_argument('--mode', choices=['whole', 'windows'], help='scoring mode for --evaluate (chosen on validation)')
+    ap.add_argument('--seed', type=int, default=SEED, help='random start of a transformer (weights of the new layer, '
+                    'order of the texts); the data and the validation sets stay the same')
+    ap.add_argument('--init', help='continue from this saved run (models/harm/NAME) instead of the pretrained model')
+    ap.add_argument('--tag', help='save under this name instead of the model name, e.g. deberta-v3-seed7')
     args = ap.parse_args()
 
     with open(args.data, 'rb') as fh:
@@ -342,10 +357,13 @@ def main():
     log(f'{len(train):,} training texts, {len(val):,} validation texts, {len(dil_val)} diluted validation texts; '
         f'training positives {dict(train[types].sum())}')
 
-    for name in args.models.split(','):
-        out_dir = os.path.join(out_root, name)
+    names = args.models.split(',')
+    assert not (args.tag or args.init) or len(names) == 1, '--tag and --init are for one model at a time'
+    for name in names:
+        tag = args.tag or name
+        out_dir = os.path.join(out_root, tag)
         os.makedirs(out_dir, exist_ok=True)
-        log(f'=== {name}')
+        log(f'=== {tag}')
         if name == 'lr':
             import joblib
             t0 = time.time()
@@ -355,7 +373,8 @@ def main():
             joblib.dump(bundle, os.path.join(out_dir, 'lr.joblib'), compress=3)
             predict = lr_predictor(bundle, types)
         else:
-            predict, info = train_transformer(name, train, val, types, out_dir, args.epochs)
+            init = os.path.join(out_root, args.init) if args.init else None
+            predict, info = train_transformer(name, train, val, types, out_dir, args.epochs, args.seed, init)
 
         yv = val[types].to_numpy()
         thresholds, rows = {}, []
@@ -369,11 +388,11 @@ def main():
                                                                   thresholds[mode], types, 'diluted validation')]
             rows.append(dict(part='validation', type='texts per second', mode=mode, recall=round(speed, 1)))
         res = pd.DataFrame(rows)
-        meta = dict(name=name, thresholds=thresholds, data=os.path.basename(args.data), limit=args.limit,
+        meta = dict(name=tag, model=name, thresholds=thresholds, data=os.path.basename(args.data), limit=args.limit,
                     train_texts=len(train), types=types, window_chars=WINDOW_CHARS, max_len=MAX_LEN,
                     gpu='RTX 3070, undervolted, memory clock +200 MHz', **info)
         json.dump(meta, open(os.path.join(out_dir, 'meta.json'), 'w', encoding='utf-8'), indent=1)
-        path = os.path.join(out_dir if args.limit else RESULTS, f'harm_val_{name}.csv')
+        path = os.path.join(out_dir if args.limit else RESULTS, f'harm_val_{tag}.csv')
         res.to_csv(path, index=False)
         print(res.to_string(index=False))
         log('saved', out_dir, 'and', path)

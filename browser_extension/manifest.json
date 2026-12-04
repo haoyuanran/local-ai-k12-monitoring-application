@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "K-12 Filter (research prototype)",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "Checks each page's address and visible text with the K-12 filter models on the school's own filter server (filter_server.py, on this PC or the school network). Research prototype, not a real school filter.",
   "permissions": [
     "storage",

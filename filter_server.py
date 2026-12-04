@@ -203,7 +203,7 @@ def danger_types(texts):
 # --------------------------------------------------------------------------- #
 def check_domain(host, models, settings, result, reasons):
     rule, entry = policy.decide(host)
-    result['policy'] = dict(rule=rule, entry=entry)
+    result['policy'] = dict(rule=rule, entry=entry, staff=rule == 'allow' and policy.staff_allowed(host))
     if rule == 'block':
         reasons.append(f'{entry} is on the school\'s blocklist')
         return
@@ -367,7 +367,12 @@ def check_text(page, models, settings, result, reasons):
                           blocked=n_blocked, min_blocked=min_blocked,
                           reviewed=sum(p['review'] is not None for p in pieces),
                           reviewer=reviewer.label if reviewer is not None else None)
-    if n_blocked >= min_blocked:
+    # A site the staff allowed themselves (their allowlist, e.g. an approved unblock request) is not blocked for its
+    # text. The preloaded list only skips the domain check (YouTube or a forum can be allowed and still show harmful
+    # content). The text is still checked in both cases, so danger alerts work on allowed sites too.
+    if result.get('policy', {}).get('staff'):
+        result['text']['staff_allowed'] = True
+    elif n_blocked >= min_blocked:
         reasons.append(f'{n_blocked} of {len(pieces)} pieces of page text are blocked')
 
 

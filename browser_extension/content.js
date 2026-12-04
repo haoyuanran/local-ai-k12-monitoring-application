@@ -3,7 +3,7 @@
 (() => {
   if (window !== window.top) return;   // whole pages only, not embedded frames
   const host = location.hostname.replace(/^www\./, '');
-  if (['localhost', '127.0.0.1', '[::1]'].includes(host)) return;   // never check the filter itself
+  // The filter server's own pages (its consoles) are skipped by the background worker, which knows the server's address
 
   const fmt = (x, digits) => (x === null || x === undefined ? 'n/a' : x.toFixed(digits));
   const MAX_CHARS = 200000;

@@ -39,7 +39,9 @@ the **Device key**.
 
 1. **The school's lists** (`policy/`, changed on the admin dashboard): a blocklisted site is blocked at once; an
    allowlisted site skips the domain check. A preloaded list of educational, school-tool and crisis-help sites
-   ships in `policy/allowlist_preloaded.txt`. Page text on allowlisted sites is still checked.
+   ships in `policy/allowlist_preloaded.txt`. Page text on preloaded sites is still checked and can block the page.
+   Sites the staff allowed themselves (their allowlist, which includes approved unblock requests) are not blocked
+   for their text; their text is still checked for danger alerts.
 2. **The domain.** Look-alikes of well-known sites (`g00gle.com`, `paypal-login.com`) are blocked (`lookalike.py`).
    Otherwise the domain model judges it. A subdomain of a well-known allowed site is judged by its main domain
    (`classroom.google.com` as `google.com`), because the model learned that subdomains look blocked; hosting

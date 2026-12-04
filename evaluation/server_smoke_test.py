@@ -121,6 +121,11 @@ req = next(x for x in summary['requests'] if x['host'] == 'coolmathgames.com')
 s, r = call(f"/admin/api/request/{req['id']}/approve", {}, staff=ADMIN)
 s, r = call('/check', page('https://www.coolmathgames.com/', 'Free math games for kids'))
 check('approved site is now on the allowlist', r['policy']['rule'] == 'allow', r['policy'])
+s, r = call('/check', page('https://www.coolmathgames.com/', 'Online casino: bet now on slots and poker, win real money '
+                           'with a free bonus. Sign up for casino jackpots, sports betting odds and gambling tips. '
+                           'Deposit today for extra spins.', title='Casino'))
+check('approved site is not blocked for its text (text still checked)',
+      not r['blocked'] and r['text']['blocked'] >= 1 and r['text'].get('staff_allowed'), r['text']['blocked'])
 call('/admin/api/list', dict(list='allow', action='remove', host='coolmathgames.com'), staff=ADMIN)
 call('/admin/api/list', dict(list='block', action='add', host='blocked-by-admin.example'), staff=ADMIN)
 s, r = call('/check', page('https://sub.blocked-by-admin.example/', 'hello'))
