@@ -240,6 +240,13 @@ Hardware: NVIDIA RTX 3070 8 GB (undervolted, +200 MHz memory clock), AMD Ryzen 7
   from blocked texts, so the checker scores far more pieces than ordinary browsing would give it. Cost model
   (`results/cost_harm/`): about 650 students per server; $8.74 per student per year for 500 students (1 server),
   $3.34 for 2,000 (4), $1.60 for 10,000 (16), $1.29 for 40,000 (62).
+- The harm checker only scores pieces the text model flags, so its cost depends on how many pieces are blocked. The
+  stress test now takes `--blocked-share`; with 1 piece in 10 from a blocked text (an assumption, not measured
+  browsing) at 32 devices: 59.0 pages/s without the harm checker (p95 0.97 s, `results/stress_noreview_b10/`)
+  and 38.4 with it (p95 1.12 s, `results/stress_harm_b10/`), 65% of the capacity instead of 51% at half blocked.
+  No errors in any run. Cost with the harm checker at 1 in 10 (`results/cost_harm_b10/`): about 900 students per
+  server; $8.74 for 500, $2.96 for 2,000, $1.29 for 10,000, $0.96 for 40,000 (without it: $8.74, $2.57, $0.98,
+  $0.65, `results/cost_noreview_b10/`). Figures `capacity.png` and `cost_per_student.png` show all four runs.
 
 ## 10. Hardware limitation (for the paper)
 - All results come from one RTX 3070 (8 GB, Ampere, 2020), undervolted with a +200 MHz memory clock. Timings and

@@ -2,16 +2,16 @@
 
 Run it only with the filter server already running (python filter_server.py ...), on an otherwise idle PC:
   python evaluation/stress_test.py SPLIT.pkl OUT_DIR [--server http://127.0.0.1:8765] [--key KEY]
-         [--levels 1,2,4,8,16,32] [--seconds 60] [--pieces 5] [--review flags|off]
+         [--levels 1,2,4,8,16,32] [--seconds 60] [--pieces 5] [--review flags|off] [--blocked-share 0.1]
 
 For each concurrency level (that many simulated devices sending pages at once, each sending its next page as soon as
 the previous answer arrives) it runs for --seconds and records:
   - pages per second, answer time (median, 95th and 99th percentile), errors
   - GPU utilisation, GPU memory, power and clocks (nvidia-smi, once per second), CPU and RAM use (psutil, if installed)
 Pages are built from test-set texts (the run's test rows, never seen in training): --pieces pieces of about 1,000
-characters each, half from blocked and half from allowed texts, with a unique address so the server's cache never
-answers. The GPU's full clock and power settings are saved first (nvidia-smi -q), because the results depend on
-them (the RTX 3070 used in the paper is undervolted with a +200 MHz memory clock).
+characters each, half from blocked and half from allowed texts (or --blocked-share of them from blocked texts),
+with a unique address so the server's cache never answers. The GPU's full clock and power settings are saved first
+(nvidia-smi -q), because the results depend on them (the RTX 3070 used in the paper is undervolted with a +200 MHz memory clock).
 Writes OUT_DIR/stress_levels.csv, OUT_DIR/stress_requests.csv, OUT_DIR/stress_gpu.csv and OUT_DIR/gpu_settings.txt.
 The cost model (evaluation/cost_model.py) turns pages per second into devices per server.
 """
@@ -49,7 +49,7 @@ def gpu_sampler(stop, rows):
         stop.wait(1.0)
 
 
-def make_pages(split_path, pieces, n_pages, seed=0):
+def make_pages(split_path, pieces, n_pages, seed=0, blocked_share=None):
     with open(split_path, 'rb') as fh:
         split = pickle.load(fh)
     df = split['df']
@@ -60,7 +60,10 @@ def make_pages(split_path, pieces, n_pages, seed=0):
     rng = random.Random(seed)
     pages = []
     for i in range(n_pages):
-        blocks = [rng.choice(texts[j % 2])[:1000] for j in range(pieces)]
+        if blocked_share is None:   # default: alternate allowed and blocked texts (half blocked)
+            blocks = [rng.choice(texts[j % 2])[:1000] for j in range(pieces)]
+        else:                       # each piece is a blocked text with this probability
+            blocks = [rng.choice(texts[int(rng.random() < blocked_share)])[:1000] for _ in range(pieces)]
         pages.append(dict(url=f'https://stress-test.example/{i}-{rng.random():.12f}', title=f'Stress test page {i}',
                           description='', blocks=blocks))
     return pages
@@ -76,6 +79,8 @@ def main():
     ap.add_argument('--seconds', type=int, default=60)
     ap.add_argument('--pieces', type=int, default=5)
     ap.add_argument('--review', default='flags', choices=['flags', 'off'])
+    ap.add_argument('--blocked-share', type=float,
+                    help='share of pieces taken from blocked texts (default: half, alternating)')
     args = ap.parse_args()
     os.makedirs(args.out_dir, exist_ok=True)
 
@@ -83,7 +88,7 @@ def main():
         fh.write(subprocess.run(['nvidia-smi', '-q'], capture_output=True, text=True).stdout)
     status = json.load(urllib.request.urlopen(args.server + '/status', timeout=10))
     print('server:', status)
-    pages = make_pages(args.split, args.pieces, 20000)
+    pages = make_pages(args.split, args.pieces, 20000, blocked_share=args.blocked_share)
     settings = dict(review=args.review != 'off', chunkSize=1000, maxChunks=50)
     headers = {'Content-Type': 'application/json', **({'X-Filter-Key': args.key} if args.key else {})}
     counter = iter(range(10**9))

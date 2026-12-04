@@ -226,16 +226,27 @@ def review_tradeoff():
     save(fig, 'llm_review_tradeoff.png')
 
 
-RUNS = (('stress_noreview', 'without harm checker'), ('stress_harm', 'with harm checker (ModernBERT)'))
+# Stress-test runs: folder, label, colour (the server setup), and whether half or a tenth of the pieces are blocked
+# texts (the harm checker only scores pieces the text model flags, so its cost grows with that share)
+RUNS = (('stress_noreview', 'without harm checker, half blocked', 0, True),
+        ('stress_harm', 'with harm checker, half blocked', 1, True),
+        ('stress_noreview_b10', 'without harm checker, 1 in 10 blocked', 0, False),
+        ('stress_harm_b10', 'with harm checker, 1 in 10 blocked', 1, False))
+
+
+def tint(colour, share=0.5):
+    """A solid lighter step of a colour (mixed with the surface), so the 1-in-10 runs pair with their setup."""
+    a = np.array(matplotlib.colors.to_rgb(colour))
+    return tuple(a + (np.array(matplotlib.colors.to_rgb(SURFACE)) - a) * share)
 
 
 def stress_runs():
     """The stress-test runs that exist, in fixed order (colour follows the run, never its rank)."""
     out = []
-    for i, (folder, name) in enumerate(RUNS):
+    for folder, name, colour, half in RUNS:
         path = os.path.join(RES, folder, 'stress_levels.csv')
         if os.path.exists(path):
-            out.append((folder, name, S[i], pd.read_csv(path)))
+            out.append((folder, name, S[colour], half, pd.read_csv(path)))
     return out
 
 
@@ -246,23 +257,24 @@ def capacity():
         return
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(8.5, 3.6))
     top = max(d['pages_per_s'].max() for *_, d in runs)
-    for _, name, c, d in runs:
-        a1.plot(d['level'], d['pages_per_s'], color=c, lw=2, marker='o', ms=5, label=name)
+    a1.set_xlim(0.8, 45)
+    for _, name, c, half, d in runs:
+        style = dict(color=c, lw=2, marker='o', ms=5) if half else dict(color=c, lw=2, ls='--', marker='o', ms=5,
+                                                                       mfc=SURFACE)
+        a1.plot(d['level'], d['pages_per_s'], label=name, **style)
         x, y = d['level'].iloc[-1], d['pages_per_s'].iloc[-1]   # label only the highest level (selective labels)
-        a1.annotate(f'{y:.0f}', (x, y), xytext=(0, 6), textcoords='offset points', ha='center', fontsize=8,
+        a1.annotate(f'{y:.0f}', (x, y), xytext=(8, 0), textcoords='offset points', va='center', fontsize=8,
                     color=INK2)
-        a2.plot(d['level'], d['p95_s'], color=c, lw=2, marker='o', ms=5, label=f'{name}, 95th percentile')
-        a2.plot(d['level'], d['p50_s'], color=c, lw=1.5, ls='--', marker='o', ms=4, mfc=SURFACE,
-                label=f'{name}, median')
+        a2.plot(d['level'], d['p95_s'], label=name, **style)
     a1.set_ylabel('Pages checked per second')
     a1.set_ylim(0, top * 1.25)
     a1.set_title('Throughput')
-    a1.legend(loc='upper left', fontsize=8)
+    a1.legend(loc='upper left', fontsize=7)
     a2.set_ylabel('Seconds until the device gets an answer')
     a2.set_ylim(0, max(d['p95_s'].max() for *_, d in runs) * 1.45)
-    a2.set_title('Answer time')
+    a2.set_title('Answer time (95th percentile)')
     a2.legend(loc='upper left', fontsize=7)
-    levels = runs[0][3]['level']
+    levels = runs[0][4]['level']
     for ax in (a1, a2):
         ax.set_xscale('log', base=2)
         ax.set_xticks(levels, [str(v) for v in levels])
@@ -274,7 +286,7 @@ def capacity():
 
 
 def cost():
-    runs = stress_runs()
+    runs = sorted(stress_runs(), key=lambda r: (S.index(r[2]), not r[3]))   # each setup's two runs side by side
     if not runs:
         return
     import sys
@@ -282,7 +294,7 @@ def cost():
     import cost_model as cm
     mid = {k: v[1] for k, v in cm.ASSUME.items()}
     sizes = cm.DISTRICT_SIZES
-    fig, ax = plt.subplots(figsize=(7.5, 4))
+    fig, ax = plt.subplots(figsize=(9, 4.4))
     vend = [v for _, v, _ in cm.VENDORS]
     ax.axhspan(min(vend), max(vend), color=GRID, zorder=0)
     ax.annotate(f'Published filter prices \\${min(vend):.2f} to \\${max(vend):.2f}', (len(sizes) - 0.55, max(vend)),
@@ -290,15 +302,15 @@ def cost():
     x = np.arange(len(sizes))
     w = 0.8 / len(runs)
     top = 0
-    for i, (folder, name, c, _) in enumerate(runs):
+    for i, (folder, name, c, half, _) in enumerate(runs):
         cap, _ = cm.capacity_from_stress(os.path.join(RES, folder), 2.0)
         vals = [cm.yearly(mid, cap, n)['usd_per_student'] for n in sizes]
         top = max(top, max(vals))
-        bars = ax.bar(x + (i - (len(runs) - 1) / 2) * w, vals, w * 0.92, color=c, zorder=2,
+        bars = ax.bar(x + (i - (len(runs) - 1) / 2) * w, vals, w * 0.92, color=c if half else tint(c), zorder=2,
                       label=f'{name}: {cap:.0f} pages/s per server')
         bar_labels(ax, bars, '\\${:.2f}')
     ax.set_xticks(x, [f'{n:,} students' for n in sizes])
-    ax.set_ylim(0, top * 1.15)
+    ax.set_ylim(0, top * 1.5)   # room for the legend above the bars and the price band
     ax.set_ylabel('Cost per student per year (USD)')
     ax.grid(axis='x', visible=False)
     ax.legend(loc='upper right', fontsize=8)

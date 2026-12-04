@@ -14,7 +14,8 @@ Timings are from an RTX 3070 (undervolted, +200 MHz memory clock); state this wi
 | Spelling tricks and look-alike domains | `robustness.py SPLIT RUN_DIR OUT_DIR [MODEL ...]` | `results/robustness_v2/` |
 | LLM review of flags | `review_eval.py SPLIT SCORES results [N] [MODEL] [val/test] [v1/v2]` | `results/review_eval_*` |
 | Cost per student | `cost_model.py results/cost [--stress STRESS_DIR]` | `results/cost/` |
-| Stress test of a running server | `stress_test.py SPLIT OUT_DIR --server URL` | not run yet |
+| Stress test of a running server | `stress_test.py SPLIT OUT_DIR --server URL [--blocked-share 0.1]` | `results/stress_*/` |
+| Second-stage harm checker | `../harm_train.py [--models ...]`, `--evaluate NAME --mode MODE` | `results/harm_val_*`, `harm_test_*` |
 | End-to-end check of a running server | `server_smoke_test.py URL CLIENT_KEY ADMIN_KEY COUNSELOR_KEY` | pass/fail list |
 | Figures | `make_graphs.py` | `results/graphs/*.png` |
 
@@ -25,9 +26,11 @@ DeBERTa-v3-large comes from `2026-11-13_0900_shared`, which has the identical sp
 ## Stress test (to run with the server)
 
 1. Start the server as it would run in a school, e.g.
-   `python filter_server.py --host 0.0.0.0 --client-key KEY` (add `--reviewer google/gemma-4-E2B-it` for the second run).
+   `python filter_server.py --host 0.0.0.0 --client-key KEY` (add `--reports --harm-model modernbert` for the
+   second-stage harm checker; the LLM reviewer was dropped).
 2. Close other GPU programs, then run
-   `python evaluation/stress_test.py evaluation/data/split_2026-11-12.pkl evaluation/results/stress_noreview --key KEY --review off`
-   and again with `--review flags` into `results/stress_review`.
+   `python evaluation/stress_test.py evaluation/data/split_2026-11-12.pkl evaluation/results/stress_noreview --key KEY --review off`.
+   Runs so far: `stress_noreview` and `stress_harm` (half of the pieces blocked, the default), `stress_noreview_b10`
+   and `stress_harm_b10` (`--blocked-share 0.1`).
 3. `python evaluation/cost_model.py evaluation/results/cost --stress evaluation/results/stress_noreview` replaces the
    estimated capacity in the cost model with the measured one.
