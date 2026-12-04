@@ -306,6 +306,10 @@ Hardware: NVIDIA RTX 3070 8 GB (undervolted, +200 MHz memory clock), AMD Ryzen 7
 - Chosen on validation: ModernBERT (best mean AP; large is 3x slower and not better), windows (catches 69% of
   diluted danger vs 42% for whole text; any-danger precision drops from 0.82 to 0.74, mostly on threats).
   Saved as `chosen_mode` in `models/harm/modernbert/meta.json`, which the server reads.
+- Spare time: a second epoch of DeBERTa-v3-large (`deberta-v3-large-e2`, 1 h 57 min) raised its validation mean
+  AP from 0.876 to 0.894, 0.005 above ModernBERT, at 2.5x lower speed (about 240 texts per second); diluted
+  caught 50% whole and 71% windows (false alarms 7%, 14%). Not worth halving the capacity again, so ModernBERT
+  stays chosen and the large model is not run on the test set.
 - Test set, read once (`results/harm_test_*_windows.csv`), ModernBERT vs the current danger classifier, both
   with windows: any danger precision 0.73 vs 0.66, recall 0.90 vs 0.79; per type recall self-harm 0.93 vs 0.76,
   threat 0.77 vs 0.60, drugs/weapons 0.89 vs 0.87, child safety 0.89 vs 0.63 (64 positives); diluted test caught
