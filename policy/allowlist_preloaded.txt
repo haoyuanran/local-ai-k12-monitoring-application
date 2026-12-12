@@ -30,6 +30,7 @@ arts.google.com
 edu.google.com
 gstatic.com
 googleusercontent.com
+workspace.google.com
 
 # --- Microsoft 365 Education ---
 office.com

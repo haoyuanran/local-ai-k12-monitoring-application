@@ -1,0 +1,165 @@
+% ================== III. Proposed Algorithm ==================
+\section{Proposed Algorithm}
+\label{sec:method}
+
+%  III.A Motivation and Overview
+%Existing approaches for [problem] have limitations in [specific limitation].
+%To address this issue, we propose a [model name] that integrates
+%[Component 1], [Component 2], and [Component 3].
+% However, the traditional algorithm suffers from the following limitations:
+% 1) Limited generalization ability
+% 2) Sensitivity to parameter settings
+% 3) Poor performance on complex or high-dimensional data
+
+This study filters web pages for K-12 students by judging two complementary signals: (i) the site's domain name, and (ii) the visible text of the page. Both are scored by fine-tuned DeBERTa-v3 classifiers \cite{he2023debertav3}, and a second-stage ModernBERT classifier \cite{warner2024modernbert} assigns danger types to flagged text so that counselors can be alerted. A classifier alone, however, has three weaknesses as a filter: it can learn shortcuts in its training data \cite{geirhos2020shortcut}, such as treating every subdomain as blocked; it is sensitive to spelling tricks that change the tokens it sees; and a single dangerous sentence in a long page is easily diluted by the surrounding text. Lightweight rules therefore surround the classifiers: a main-domain rule, a look-alike domain rule, a text normalizer, and piece- and window-level scoring. The overall design emphasizes running entirely on one consumer GPU inside the school network, modularity (each rule can be switched off and ablated), and staff control, since school allow and block lists always take precedence over the models.
+
+
+% III.B Main Idea of the Proposed Method
+% To address these issues, this paper proposes an improved algorithm called [Your Algorithm Name].
+% The main improvements include:
+% 1) Improved Component 1: [Name]
+% 2) Improved Component 2: [Name]
+% 3) Improved Component 3: [Name]
+
+\subsection{Why DeBERTa-v3 + Rules?}
+\textbf{DeBERTa-v3} is a pretrained transformer encoder that separates each token's content from its position (disentangled attention) and is pretrained with replaced-token detection, which makes its base model (about 184M parameters) unusually accurate for its size. Domain names and page text are short, informal inputs that depend on word meaning (``casino'', ``bonus'') rather than on long documents, which suits an encoder fine-tuned on labelled examples. The base model can be fine-tuned and served on an 8\,GB consumer GPU, and it returns a calibrated block probability, so a school can set its own threshold.
+
+%  III.C Improved Operator 1
+% The first improvement focuses on [problem].
+% In the original algorithm:
+% [Explain original operator briefly]
+% In this paper, we modify it as follows:
+% [Explain your improvement clearly]
+% The mathematical formulation is given by:
+% [Formula]
+% Algorithm 1 shows the pseudocode of the improved operator.
+\textbf{Rules} are added because they: (i) fix specific, measurable failures of the classifier without retraining; (ii) cost under one millisecond per page, compared with tens of milliseconds for the models; (iii) are transparent, so a block notice can state exactly why a site was blocked (for example, ``imitates paypal.com''); and (iv) can be audited and adjusted by school IT staff. Zero-shot large language models could in principle replace some rules, but they need far more memory and time per page, which cuts how many students one server can cover (Section~IV).
+
+
+%  III.D Improved Operator 2
+% Similarly, to enhance [another aspect], we propose:
+% [Explain idea]
+% The update rule is:
+% [Formula]
+% The corresponding pseudocode is shown in Algorithm 2.
+\subsection{Domain Input Construction}
+Each host $h$ is prefixed with \texttt{domain:} and split at hyphens and dots (\texttt{casino-bonus.net} $\rightarrow$ \texttt{casino bonus . net}) so that the tokenizer sees words. Two rules decide which host the domain model judges, or whether it is needed at all:
+\begin{itemize}
+  \item \emph{Main-domain rule} (default). Let $r(h)$ be the registrable domain of $h$ under the Public Suffix List (\texttt{classroom.google.com} $\rightarrow$ \texttt{google.com}), and let $\mathcal{T}$ be the trusted set: domains in the Tranco top 100{,}000 that are labelled allowed and have fewer than 20 blocked subdomains in the data, which excludes hosting platforms such as \texttt{blogspot.com}. The judged host is
+  \begin{equation}
+  g(h) =
+  \begin{cases}
+  r(h), & \text{if } r(h) \neq h \text{ and } r(h) \in \mathcal{T},\\
+  h, & \text{otherwise.}
+  \end{cases}
+  \label{eq:maindomain}
+  \end{equation}
+  \item \emph{Look-alike rule} (default). A host with $r(h) \notin \mathcal{T}$ is blocked without consulting the model when its name imitates one of the 2{,}000 best-ranked trusted brands: after undoing character look-alikes (\texttt{g00gle}, \texttt{rnicrosoft}); with the exact brand name on a cheap, high-risk ending (\texttt{google.xyz}); one inserted, deleted, substituted or swapped letter from a brand of at least six letters (\texttt{gooogle}); or the brand together with a lure word such as \texttt{login} or \texttt{verify} (\texttt{paypal-login.com}).
+\end{itemize}
+The domain is blocked when $p_{\mathrm{dom}}\big(g(h)\big) \ge \tau^{*}_{\mathrm{dom}}$, where $p_{\mathrm{dom}}$ is the domain model's block probability and $\tau^{*}_{\mathrm{dom}}$ its threshold (Sec.~\ref{sec:learning}).
+
+
+%  III.D Improved Operator 3
+% Similarly, to enhance [another aspect], we propose:
+% [Explain idea]
+% The update rule is:
+% [Formula]
+% The corresponding pseudocode is shown in Algorithm 3.
+\subsection{Text Normalization and Piece-Level Scoring}
+The text model was trained on single comments, messages and answers, so a page is not judged as one input. Its title and description form the first piece, and its visible text is joined into pieces $c_1, \ldots, c_n$ of at most 1{,}000 characters (about 250 tokens), with at most 50 pieces per page. Each piece is passed through a rule-based normalizer $N$ that:
+\begin{itemize}
+  \item \emph{joins spaced letters}: runs of four or more single letters separated by spaces or punctuation (\texttt{g.a.m.b.l.i.n.g} $\rightarrow$ \texttt{gambling});
+  \item \emph{strips decoration}: trailing asterisks and tildes, and repeated punctuation;
+  \item \emph{lowercases mocking case}: the whole text when at least 30\% of its words switch case inside the word, and any single word with two or more switches;
+  \item \emph{undoes leetspeak}: in words made only of letters and look-alike characters (\texttt{4 @ 3 1 ! 0 5 \$ 7}) with at least one such character between two letters (\texttt{b0nus} $\rightarrow$ \texttt{bonus}), so ordinary words such as \texttt{mp3} or \texttt{covid19} are left unchanged.
+\end{itemize}
+The page is blocked for its text when at least $k$ pieces are blocked:
+\begin{equation}
+\mathrm{block}_{\mathrm{text}} = \mathbb{1}\Big[\textstyle\sum_{i=1}^{n} \mathbb{1}\big[p_{\mathrm{text}}\big(N(c_i)\big) \ge \tau^{*}_{\mathrm{text}}\big] \ge k\Big],
+\label{eq:pieces}
+\end{equation}
+with $k = 1$ by default. When many students browse at once, pieces from all pages that arrive within 4\,ms of each other (up to 96 items) are scored together in one batched GPU pass in bfloat16 precision.
+
+
+%  III.D Improved Operator 4
+% Similarly, to enhance [another aspect], we propose:
+% [Explain idea]
+% The update rule is:
+% [Formula]
+% The corresponding pseudocode is shown in Algorithm 4.
+\subsection{Learning with DeBERTa-v3 and ModernBERT}
+\label{sec:learning}
+\textbf{Block classifiers.} For an item $x$ with label $y \in \{0,1\}$ ($y=1$: should be blocked), the block probability is $p_\theta(x) = \operatorname{softmax}\big(f_\theta(x)\big)_1$. Because public labels are noisy, the models are trained with label-smoothed cross-entropy,
+\begin{equation}
+\mathcal{L}(\theta) = -\sum_{c\in\{0,1\}} q_c \log \operatorname{softmax}\big(f_\theta(x)\big)_c, \qquad q_c = (1-\varepsilon)\,\mathbb{1}[c=y] + \tfrac{\varepsilon}{2},
+\label{eq:smoothing}
+\end{equation}
+with $\varepsilon = 0.1$, using AdamW (learning rate $2\times10^{-5}$, weight decay 0.01), a linear schedule with 10\% warm-up, and an effective batch size of 16 (8 items $\times$ 2 accumulation steps, which fits an 8\,GB GPU). Inputs are truncated to 32 tokens for domains and 256 for text. The epoch with the highest validation precision is kept, and the threshold is then chosen for the best validation accuracy:
+\begin{equation}
+\tau^{*} = \arg\max_{\tau} \operatorname{Acc}_{\mathrm{val}}\big(\mathbb{1}[p_\theta(x) \ge \tau]\big).
+\label{eq:threshold}
+\end{equation}
+
+\textbf{Danger classifier.} Flagged pieces are passed to a ModernBERT encoder $g_\phi$ with one sigmoid output for each danger type $k \in \mathcal{K} = \{$self-harm, threat, drugs/weapons, child safety$\}$. Rare types receive a larger weight on positive examples in the binary cross-entropy, $w_k = \min\big(10, \sqrt{N_k^{-}/N_k^{+}}\big)$, where $N_k^{+}$ and $N_k^{-}$ count positive and negative training texts. To counter dilution, a piece $c$ is split into sentence windows $u_1, \ldots, u_m$ of at most 300 characters, and each type takes its highest window score:
+\begin{equation}
+s_k(c) = \max_{j} \sigma\big(g_\phi(u_j)_k\big), \qquad \text{type } k \text{ reported if } s_k(c) \ge \theta_k,
+\label{eq:windows}
+\end{equation}
+where $\theta_k$ maximizes the $F_2$ score on validation, since a missed alert is worse than a false alarm that a counselor dismisses.
+
+
+%  III.D Improved Operator 5
+% Similarly, to enhance [another aspect], we propose:
+% [Explain idea]
+% The update rule is:
+% [Formula]
+% The corresponding pseudocode is shown in Algorithm 5.
+\subsection{Design Alternatives, Pitfalls, and Mitigations}
+\begin{itemize}
+  \item \textbf{Subdomain shortcut:} In the training data a host with a subdomain is almost always blocked, so the domain model learned to block subdomains of ordinary sites. Retraining would need a source of real allowed subdomains; Eq.~(\ref{eq:maindomain}) fixes the problem at inference time, while hosting platforms are still judged by their full address.
+  \item \textbf{Spelling tricks:} The model treats unusual-looking text as blocked and misses spaced-out words. Normalization is applied instead of adversarial retraining because it leaves ordinary text unchanged and needs no new labelled data.
+  \item \textbf{Dilution:} Scoring a whole 1{,}000-character piece can hide one worrying sentence; the window maximum in Eq.~(\ref{eq:windows}) is chosen on validation over whole-piece scoring for this reason.
+  \item \textbf{Model size:} DeBERTa-v3-large and ensembles were tested but gained only about one point of accuracy at several times the cost, so the base model is used.
+  \item \textbf{LLM review:} A local LLM can re-judge flagged pieces, but it did not improve accuracy and cuts server capacity sharply, so it is optional and off by default.
+  \item \textbf{Data leakage:} All model, threshold and epoch choices are made on validation rows; the test rows are read once, for the chosen setups only.
+  \item \textbf{Staff control:} School blocklists and allowlists override the models. A site on the staff's own allowlist is never blocked for its text, but its text is still checked so that danger alerts work on every site.
+\end{itemize}
+
+
+%  III.E Overall Algorithm Procedure
+% The complete procedure of the proposed method is summarized as follows:
+% Algorithm 3: Proposed ML Algorithm
+% Input: Dataset D, learning rate η
+% Output: Model parameters θ
+% 1: Initialize θ
+% 2: for epoch = 1 to T do
+% 3:   for each batch B do
+% 4:     Compute prediction
+% 5:     Compute loss
+% 6:     Apply Improved Strategy 1
+% 7:     Apply Improved Strategy 2
+% 8:     Update parameters
+% 9:   end for
+% 10: end for
+% 11: return θ
+\subsection{Filtering Pipeline Pseudocode}
+\begin{breakablealgorithm}
+\caption{End-to-end pipeline (training + page check)}
+\label{alg:pipeline}
+\begin{algorithmic}[1]
+\REQUIRE Labelled domains $\mathcal{D}$ and texts $\mathcal{X}$; danger-labelled texts $\mathcal{H}$; school lists; trusted set $\mathcal{T}$
+\ENSURE Trained models $p_{\mathrm{dom}}, p_{\mathrm{text}}, g_\phi$; a decision for each page
+\STATE Split $\mathcal{D}$ and $\mathcal{X}$ into train/val/test; split domain names into words and add the kind prefix.
+\STATE Fine-tune DeBERTa-v3 on each training set with Eq.~(\ref{eq:smoothing}); keep the epoch with the best validation precision.
+\STATE Choose $\tau^{*}_{\mathrm{dom}}$ and $\tau^{*}_{\mathrm{text}}$ on validation with Eq.~(\ref{eq:threshold}).
+\STATE Train the ModernBERT danger classifier $g_\phi$ on $\mathcal{H}$; choose each $\theta_k$ for the best validation $F_2$.
+\STATE \textbf{for each} page with host $h$ opened by a student \textbf{do}
+\STATE \quad \textbf{if} $h$ is on the school blocklist \textbf{then} block and continue.
+\STATE \quad \textbf{if} $h$ is not on an allowlist \textbf{then}: block if the look-alike rule fires; otherwise block if $p_{\mathrm{dom}}\big(g(h)\big) \ge \tau^{*}_{\mathrm{dom}}$ (Eq.~\ref{eq:maindomain}).
+\STATE \quad Split the title and text into pieces $c_i$; normalize each with $N$; score them in micro-batches.
+\STATE \quad Block for text with Eq.~(\ref{eq:pieces}), unless $h$ is on the staff allowlist.
+\STATE \quad For each flagged piece, compute danger types with Eq.~(\ref{eq:windows}); if any, send a counselor alert.
+\STATE \textbf{end for}
+\RETURN Models, thresholds, and per-page decisions with their reasons.
+\end{algorithmic}
+\end{breakablealgorithm}
