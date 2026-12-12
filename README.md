@@ -14,9 +14,12 @@ features such as screen viewing are out of scope.
 | Model training | `ml-for-k12-content-filtering.ipynb` (one notebook; each run saves to `models/`) |
 | Filter server | `filter_server.py` with `policy.py` (allow/block lists, `policy/`), `normalize.py` (spelling tricks), `lookalike.py` (look-alike domains), `reviewer.py` (optional LLM review), `danger_model.py` and `reports.py` (danger reports), `admin/` (dashboard) |
 | Browser extension | `browser_extension/` (Brave/Chrome, Manifest V3); setup in its [README](browser_extension/README.md) |
-| Model tester | `model_tester.py` (Streamlit page for trying single inputs) |
 | Evaluation | `evaluation/`: tuning, robustness, LLM review, cost model, stress test, figures; results in [evaluation/LOG.md](evaluation/LOG.md) |
 | Design notes | `docs/threat_model.md` |
+
+Only what is needed to recreate the experiment is on GitHub. Convenience tools (the single-input model tester
+and its demo sites, the `.exe` launchers), superseded training runs, per-row prediction tables and write-up drafts
+are kept on the research PC only.
 
 ## Quick start
 

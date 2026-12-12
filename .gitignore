@@ -39,3 +39,21 @@ evaluation/data/*.pkl
 # Lists the school's admins change on the dashboard (the shipped list is policy/allowlist_preloaded.txt)
 policy/allowlist.txt
 policy/blocklist.txt
+
+# --- Not needed to recreate the experiment (kept on the research PC only) ---
+# Write-up drafts and personal notes (the paper is published separately)
+docs/debrief_*.md
+docs/*.tex
+docs/*.bib
+# Superseded training runs (the evaluated runs are in models/2026-11_newer/)
+models/2026-10_older/
+# Convenience tools: .exe launchers, the single-input tester and its fake demo sites, multi-run table merger
+results/scripts/*_launcher.py
+results/scripts/combine_results.py
+model_tester.py
+sample_sites/*
+!sample_sites/README.md
+!sample_sites/alert-test.html
+!sample_sites/late-text-test.html
+# Per-row prediction tables (rebuilt by domain_tests.py / review_eval.py; the summary tables are kept)
+evaluation/results/**/*_rows.csv
